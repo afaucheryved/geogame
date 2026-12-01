@@ -1,0 +1,13 @@
+g = #687451  terre
+f = #58674e  terre en ombre
+b = #69493b  ombre de bois
+s = #4c5f62  acier sombre
+---
+gggggggg
+gggggggg
+fbffbffb
+ssssssss
+fbffbffb
+ssssssss
+fbffbffb
+gggggggg

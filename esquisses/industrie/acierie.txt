@@ -1,0 +1,17 @@
+s = #4c5f62  acier sombre
+C = #a5ada0  maçonnerie
+R = #bd7456  brique éclairée
+r = #9b5541  brique
+d = #222e32  contour encre
+h = #ddd2aa  chaux et lumière
+---
+..s.....s...
+..C.....C...
+..C.....C...
+..s.RR..s...
+..sRRRR.s...
+.RrRRRRsRr..
+.drrhrRrrds.
+.drhhrRdrds.
+.dddddrrrds.
+..ddddddddd.

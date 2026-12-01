@@ -1,0 +1,12 @@
+g = #687451  terre
+G = #788463  herbe éclairée
+f = #58674e  terre en ombre
+---
+gggggggg
+gggggggg
+ggGggggg
+ggGGgggg
+gggggggg
+ggggggfg
+gggggffg
+gggggggg

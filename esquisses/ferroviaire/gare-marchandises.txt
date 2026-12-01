@@ -1,0 +1,13 @@
+C = #a5ada0  maçonnerie
+h = #ddd2aa  chaux et lumière
+s = #4c5f62  acier sombre
+d = #222e32  encre
+r = #9b5541  brique
+---
+...CCCC...
+..ChhhhC..
+.CChhhhhCs
+.drrrrrrss
+.dhdChdrss
+.hhhhhhhss
+..sssssss.

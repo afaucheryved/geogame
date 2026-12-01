@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGame · Diagramme du lore</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3eddf;
+  --panel: #e8dfcb;
+  --ink: #223331;
+  --muted: #4a5a51;
+  --line: #bfb299;
+  --rust: #884426;
+  --night: #1a3435;
+  --gold: #efc582;
+  --serif: Georgia, serif;
+  --mono: ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.65rem); letter-spacing: -.05em; }
+h2 { font-size: clamp(1.7rem, 3.8vw, 2.45rem); letter-spacing: -.035em; }
+h3 { font-size: 1.08rem; }
+a { color: var(--rust); text-underline-offset: .15em; }
+button, select, input { font: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid #995726; outline-offset: 3px; }
+.wrap { width: min(1120px, calc(100% - 44px)); margin-inline: auto; }
+header { background: var(--night); color: #fff3d4; }
+.banner { padding: clamp(1.55rem, 5vw, 3rem) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); align-items: end; gap: .8rem 2rem; }
+.eyebrow { color: var(--gold); font: 700 .74rem/1.45 var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .42rem; }
+.head-note { color: #eee0be; font-size: .99rem; max-width: 46ch; }
+.totals { margin-top: .54rem; color: var(--gold); font: .78rem/1.5 var(--mono); }
+section { padding: 1.4rem 0; }
+.route-section { border-bottom: 1px solid var(--line); }
+.route-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; }
+select, input { width: 100%; min-width: 0; min-height: 42px; color: var(--ink); background: #fcf8ef; border: 1px solid #988c74; padding: .3rem .5rem; border-radius: 0; }
+.route-picker { width: min(100%, 410px); min-width: 0; }
+.route-text { margin-top: .55rem; font-size: .93rem; color: var(--muted); }
+.route { display: flex; flex-wrap: wrap; align-items: center; gap: .33rem .42rem; margin-top: .58rem; }
+.bubble { border: 1px solid var(--line); background: var(--panel); padding: .34rem .5rem; color: var(--ink); font-size: .79rem; }
+.bubble[aria-current="true"] { border-color: var(--night); color: #fff3d4; background: var(--night); }
+.route-arrow { color: var(--rust); }
+.lookup { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, .72fr) minmax(0, 1.38fr); gap: .65rem .8rem; align-items: end; margin: .75rem 0 .45rem; }
+.lookup label { display: grid; gap: .24rem; min-width: 0; font-size: .86rem; }
+.lookup label span { font-weight: 650; }
+.results-note, .flow-hint { color: var(--muted); font-size: .82rem; }
+.flow-hint { margin-top: .65rem; }
+.graph { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr) minmax(0, 1fr); gap: 1.45rem; padding: .78rem 0 .8rem; align-items: start; }
+.graph-wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.branch, .selected { position: relative; min-width: 0; }
+.branch h3 { padding-bottom: .4rem; margin-bottom: .43rem; border-bottom: 1px solid var(--line); }
+.branch-list { display: grid; gap: .36rem; }
+.branch-button { text-align: left; min-width: 0; width: 100%; overflow-wrap: anywhere; display: grid; gap: .16rem; padding: .37rem .51rem; background: #faf6ea; color: var(--ink); border: 1px solid var(--line); }
+.branch-button:hover { border-color: var(--rust); background: #f1e4ce; }
+.node-title { font-weight: 650; font-size: .9rem; }
+.edge-label { font-size: .8rem; color: var(--muted); }
+.selected { padding: .9rem; margin-top: 1.62rem; color: #fff3d4; background: var(--night); border: 1px solid var(--night); overflow-wrap: anywhere; }
+.selected h3 { font-size: clamp(1.25rem, 2.6vw, 1.85rem); }
+.selected p:not(.eyebrow) { margin-top: .48rem; font-size: .92rem; color: #fbedd1; }
+.selected a { display: inline-block; margin-top: .66rem; color: var(--gold); font-size: .81rem; }
+.empty { color: var(--muted); font-size: .87rem; }
+footer { border-top: 1px solid var(--line); color: var(--muted); display: flex; flex-wrap: wrap; gap: .5rem .95rem; padding: 1rem 0 1.6rem; font-size: .87rem; }
+@media (max-width: 750px) {
+  .wrap { width: calc(100% - 32px); }
+  .banner, .graph { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .lookup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lookup label:last-child { grid-column: 1 / -1; }
+  .selected { grid-row: 1; margin: 0; }
+  .graph-wire { display: none; }
+}
+@media (max-width: 380px) { .lookup { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap banner">
+    <div><p class="eyebrow">GeoGame · 1900–1945</p><h1>Diagramme du lore</h1></div>
+    <div><p class="head-note">Suis un flux du gisement à la décision d’État. Chaque fiche relie ce qui agit sur elle et ce qu’elle peut changer.</p><p class="totals" id="totals"></p></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="route-section" aria-labelledby="route-title">
+    <div class="route-header">
+      <h2 id="route-title">Chaînes de jeu</h2>
+      <label class="route-picker"><select id="routes" aria-label="Choisir une chaîne de jeu"></select></label>
+    </div>
+    <div class="route" id="route"></div>
+    <p class="route-text" id="route-text"></p>
+  </section>
+  <section aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Explorer le catalogue</h2>
+    <div class="lookup">
+      <label><span>Recherche</span><input id="query" type="search" placeholder="Charbon, B27…"></label>
+      <label><span>Famille</span><select id="filter"><option value="">Toutes les familles</option></select></label>
+      <label><span>Fiche</span><select id="entry"></select></label>
+    </div>
+    <p class="results-note" id="results" role="status"></p>
+    <p class="flow-hint">Les flèches vont de la source vers l’élément qu’elle affecte. Clique sur une fiche pour suivre ses branches.</p>
+    <div class="graph" id="graph">
+      <svg class="graph-wire" id="wire" aria-hidden="true">
+        <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5 0 7Z" fill="#946449"></path></marker></defs>
+        <g id="lines"></g>
+      </svg>
+      <div class="branch" id="incoming-block">
+        <h3 id="incoming-title">Liens entrants</h3>
+        <div class="branch-list" id="incoming"></div>
+      </div>
+      <div class="selected" id="selected" aria-live="polite">
+        <p class="eyebrow" id="selected-group"></p>
+        <h3 id="selected-title"></h3>
+        <p id="selected-text"></p>
+        <a id="selected-source">Fiche Markdown</a>
+      </div>
+      <div class="branch" id="outgoing-block">
+        <h3 id="outgoing-title">Liens sortants</h3>
+        <div class="branch-list" id="outgoing"></div>
+      </div>
+    </div>
+    <noscript>Active JavaScript pour explorer les liens ou ouvre le <a href="README.md">sommaire Markdown</a>.</noscript>
+  </section>
+  <footer>
+    <a href="README.md">Sommaire du lore</a>
+    <a href="10-chaines.md">Sources des chaînes</a>
+    <a href="08-graphismes.md">Charte pixel art</a>
+    <a href="11-vues-du-terrain.md">Vues du terrain</a>
+    <a href="09-outils-pixel.md">Outils de grille fixe</a>
+  </footer>
+</main>
+<script type="application/json" id="data">__LORE_DATA__</script>
+<script>
+(() => {
+  const {entities, routes} = JSON.parse(document.getElementById('data').textContent);
+  const elements = Object.fromEntries([...document.querySelectorAll('[id]')].map(e => [e.id, e]));
+  const all = Object.values(entities);
+  const incoming = new Map(all.map(node => [node.id, []]));
+  const sorted = [...all].sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+  const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const option = (value, label) => new Option(label, value);
+  let current = entities[location.hash.slice(1)]?.id ?? 'B12';
+  let routeIndex = 0;
+  let frame;
+
+  for (const source of all) {
+    for (const edge of source.links) incoming.get(edge.to).push({from: source.id, label: edge.label});
+  }
+  for (const group of [...new Set(all.map(node => node.group))]) elements.filter.add(option(group, group));
+  routes.forEach((route, index) => elements.routes.add(option(index, route.title)));
+  elements.totals.textContent = all.length + ' fiches · ' + all.reduce((n, node) => n + node.links.length, 0) + ' liens · ' + routes.length + ' chaînes';
+
+  function options() {
+    const query = normalize(elements.query.value.trim());
+    const category = elements.filter.value;
+    const matches = sorted.filter(node => (!category || node.group === category) && normalize(node.id + ' ' + node.title + ' ' + node.text).includes(query));
+    const visible = matches.map(node => option(node.id, node.id + ' · ' + node.title));
+    if (!matches.some(node => node.id === current)) {
+      visible.unshift(option('', matches.length ? 'Choisir parmi les résultats' : 'Aucune fiche correspondante'));
+    }
+    elements.entry.replaceChildren(...visible);
+    elements.entry.value = matches.some(node => node.id === current) ? current : '';
+    elements.entry.disabled = matches.length === 0;
+    elements.results.textContent = matches.length + (matches.length === 1 ? ' fiche correspondante' : ' fiches correspondantes');
+    return matches;
+  }
+
+  function button(id, label) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.addEventListener('click', () => selectNode(id, item));
+    if (!label) {
+      item.className = 'bubble';
+      item.textContent = entities[id].title;
+      if (id === current) item.setAttribute('aria-current', 'true');
+      return item;
+    }
+    item.className = 'branch-button';
+    const title = document.createElement('span');
+    const effect = document.createElement('span');
+    title.className = 'node-title';
+    effect.className = 'edge-label';
+    title.textContent = id + ' · ' + entities[id].title;
+    effect.textContent = label;
+    item.append(title, effect);
+    return item;
+  }
+
+  function showRoute() {
+    const route = routes[routeIndex];
+    elements.route.replaceChildren();
+    route.stops.forEach((id, index) => {
+      if (index > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'route-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        elements.route.append(arrow);
+      }
+      elements.route.append(button(id));
+    });
+    elements['route-text'].textContent = route.text;
+  }
+
+  function drawWires() {
+    elements.lines.replaceChildren();
+    if (getComputedStyle(elements.wire).display === 'none') return;
+    const origin = elements.graph.getBoundingClientRect();
+    const card = elements.selected.getBoundingClientRect();
+    const midpoint = card.top + card.height / 2 - origin.top;
+    function connect(x0, y0, x1, y1) {
+      const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const half = (x0 + x1) / 2;
+      curve.setAttribute('d', ['M',x0,y0,'C',half,y0,half,y1,x1,y1].join(' '));
+      curve.setAttribute('stroke', '#946449');
+      curve.setAttribute('stroke-width', '1');
+      curve.setAttribute('fill', 'none');
+      curve.setAttribute('marker-end', 'url(#arrow)');
+      elements.lines.append(curve);
+    }
+    for (const item of elements.incoming.querySelectorAll('button')) {
+      const edge = item.getBoundingClientRect();
+      connect(edge.right - origin.left, edge.top + edge.height / 2 - origin.top, card.left - origin.left - 1, midpoint);
+    }
+    for (const item of elements.outgoing.querySelectorAll('button')) {
+      const edge = item.getBoundingClientRect();
+      connect(card.right - origin.left, midpoint, edge.left - origin.left - 1, edge.top + edge.height / 2 - origin.top);
+    }
+  }
+
+  function scheduleWires() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(drawWires);
+  }
+
+  function showBranch(container, buttons) {
+    if (buttons.length) {
+      container.replaceChildren(...buttons);
+    } else {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'Aucun lien dans ce sens.';
+      container.replaceChildren(empty);
+    }
+  }
+
+  function selectNode(id, from) {
+    if (!Object.hasOwn(entities, id)) return;
+    current = id;
+    const node = entities[id];
+    const sources = incoming.get(id);
+    elements['selected-group'].textContent = node.group + ' · ' + id;
+    elements['selected-title'].textContent = node.title;
+    elements['selected-text'].textContent = node.text;
+    elements['selected-source'].href = node.file + '#' + id;
+    elements['incoming-title'].textContent = 'Liens entrants · ' + sources.length;
+    elements['outgoing-title'].textContent = 'Liens sortants · ' + node.links.length;
+    showBranch(elements.incoming, sources.map(edge => button(edge.from, edge.label)));
+    showBranch(elements.outgoing, node.links.map(edge => button(edge.to, edge.label)));
+    showRoute();
+    options();
+    if (location.hash !== '#' + id) {
+      try { history.replaceState(null, '', '#' + id); } catch { /* La fiche reste ouverte dans un aperçu restreint. */ }
+    }
+    if (from && !document.contains(from)) {
+      elements.selected.tabIndex = -1;
+      elements.selected.focus({preventScroll: true});
+      if (matchMedia('(max-width: 750px)').matches) elements.selected.scrollIntoView({block: 'nearest'});
+    }
+    scheduleWires();
+  }
+
+  elements.routes.addEventListener('change', () => {
+    routeIndex = Number(elements.routes.value);
+    selectNode(routes[routeIndex].stops[0]);
+  });
+  elements.query.addEventListener('input', options);
+  elements.query.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      const [first] = options();
+      if (first) selectNode(first.id);
+    }
+  });
+  elements.filter.addEventListener('change', options);
+  elements.entry.addEventListener('change', () => selectNode(elements.entry.value));
+  addEventListener('hashchange', () => selectNode(location.hash.slice(1)));
+  addEventListener('resize', scheduleWires);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleWires).observe(elements.graph);
+  selectNode(current);
+})();
+</script>
+</body>
+</html>

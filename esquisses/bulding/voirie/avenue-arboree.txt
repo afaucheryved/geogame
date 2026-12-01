@@ -1,0 +1,46 @@
+d = #3f4240
+s = #666761
+g = #888d88
+c = #a8a99a
+p = #c0ad8e
+h = #d4c3a2
+b = #8c7969
+r = #995d4e
+R = #b07560
+z = #503e3a
+w = #78999b
+v = #50696d
+n = #304649
+m = #a8b5a9
+i = #505952
+q = #677960
+Q = #869373
+e = #756b53
+a = #aa8862
+k = #595e58
+u = #787c70
+---
+ppppQppppppppppppppQpppp
+pppqQqppppppppppppqQqppp
+pppqqqqpppppppppppqqqqpp
+ppppeppppppppppppppepppp
+hhhhhhhhhhhhhhhhhhhhhhhh
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkuukkuukkuukkuukkuukkuu
+kkkkkkkkkkkkkkkkkkkkkkkk
+uukkuukkuukkuukkuukkuukk
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkuukkuukkuukkuukkuukkuu
+kkkkkkkkkkkkkkkkkkkkkkkk
+uupppukpppkkpppkupppuupp
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkuukkuukkuukkuukkuukkuu
+kkkkkkkkkkkkkkkkkkkkkkkk
+uukkuukkuukkuukkuukkuukk
+kkkkkkkkkkkkkkkkkkkkkkkk
+kkuukkuukkuukkuukkuukkuu
+bbbbQbbbbbbbbbbbbbbQbbbb
+pppqQqppppppppppppqQqppp
+pppqqqqpppppppppppqqqqpp
+ppppeppppppppppppppepppp
+pppppppppppppppppppppppp

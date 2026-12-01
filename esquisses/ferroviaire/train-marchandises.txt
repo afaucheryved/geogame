@@ -1,0 +1,12 @@
+d = #222e32  encre
+s = #4c5f62  acier sombre
+h = #ddd2aa  chaux et lumière
+S = #718787  acier
+w = #9c714c  bois ou terre battue
+r = #9b5541  brique
+---
+................d...
+.sds...sds....h.d...
+dssss.dssss...dSSdd.
+dwwrdddwwrddddSSSrrd
+.d.d...d.d....d..d..

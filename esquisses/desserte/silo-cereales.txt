@@ -1,0 +1,21 @@
+d = #576361
+s = #687071
+g = #818989
+l = #a5a9a4
+h = #c4d2cb
+b = #687071
+t = #9ba1a0
+m = #737b7b
+w = #c4d2cb
+k = #3b4244
+---
+.....hdk.....
+....hggsd....
+...hlgsgsd...
+..hlggsgssd..
+.hllgsgsgssd.
+dllllgggggssd
+dhltltlgmglsd
+dhltltlgmglsd
+.dltltlmglsd.
+..dbbbbbssd..

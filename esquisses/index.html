@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGame · Atelier pixel</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3eddf;
+  --panel: #e9dfc9;
+  --ink: #223331;
+  --muted: #47574e;
+  --line: #c1b399;
+  --rust: #864326;
+  --gold: #efc582;
+  --serif: Georgia, serif;
+  --mono: ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.49 system-ui, sans-serif; }
+h1, h2, h3, figure, p { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.12; }
+h1 { font-size: clamp(2.5rem, 7vw, 5.2rem); letter-spacing: -.05em; }
+h2 { font-size: clamp(1.7rem, 3.5vw, 2.45rem); letter-spacing: -.035em; }
+h3 { font-size: 1.15rem; }
+a { color: var(--rust); text-underline-offset: .15em; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid #995726; outline-offset: 3px; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+.wrap { width: min(1120px, calc(100% - 44px)); margin-inline: auto; }
+header { background: #193435; color: #fff3d4; }
+.banner { padding: clamp(1.45rem, 4vw, 2.95rem) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); align-items: end; gap: .75rem 1.7rem; }
+.eyebrow { color: var(--gold); font: 700 .74rem/1.45 var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .42rem; }
+.head-note { color: #f0dfbc; max-width: 39ch; }
+.harbor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); align-items: center; gap: 1.2rem 1.7rem; margin-block: 1.35rem; padding: 1.25rem; border: 1px solid var(--line); background: var(--panel); }
+.map-frame { display: grid; place-items: center; padding: 1rem; background: #203b39; }
+.map { --u: 5px; width: calc(64 * var(--u)); aspect-ratio: 1; position: relative; overflow: hidden; image-rendering: pixelated; }
+.tile { position: absolute; inset-inline: 0; background-size: calc(8 * var(--u)); image-rendering: pixelated; }
+.land { top: 0; height: calc(40 * var(--u)); background-image: url("terrain/sol_1x.png"); }
+.sea { top: calc(40 * var(--u)); bottom: 0; background-image: url("terrain/mer_1x.png"); }
+.rail { top: calc(25 * var(--u)); height: calc(8 * var(--u)); background-image: url("ferroviaire/rail-horizontal_1x.png"); }
+.coast { top: calc(37 * var(--u)); height: calc(8 * var(--u)); background-image: url("terrain/rivage_1x.png"); }
+.piece { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); image-rendering: pixelated; }
+.harbor-copy p { margin-top: .55rem; max-width: 45ch; color: var(--muted); font-size: .92rem; }
+.controls { display: grid; gap: .62rem; margin-top: .95rem; }
+.controls label { display: grid; gap: .25rem; font-size: .85rem; font-weight: 650; }
+.controls select { width: 100%; min-width: 0; min-height: 37px; border: 1px solid #a49172; border-radius: 0; background: #fffaf0; color: var(--ink); padding: .25rem .4rem; }
+.gallery-bar { padding: .78rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .34rem .9rem; }
+nav a { font-size: .9rem; }
+.scale { display: flex; flex-wrap: wrap; align-items: center; gap: .32rem; font-size: .85rem; }
+.scale button { background: #fbf5e7; color: var(--ink); border: 1px solid #a49172; min-width: 36px; padding: .24rem .42rem; }
+.scale button[aria-pressed="true"] { background: var(--ink); color: #fff3d4; border-color: var(--ink); }
+.family { border-bottom: 1px solid var(--line); padding: 1.3rem 0; }
+.asset-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .82rem; margin-top: .7rem; --px: 8px; }
+.asset { border: 1px solid var(--line); min-width: 0; background: #faf4e7; }
+.sprite { display: grid; place-items: center; height: 118px; background: #ddd1b2; overflow: hidden; }
+.sprite.water { background: #3b6265; }
+.sprite img { display: block; width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); image-rendering: pixelated; }
+.asset-info { padding: .62rem .68rem; }
+.asset-info p { margin-top: .25rem; font-size: .82rem; color: var(--muted); }
+.asset-info .size { font: .75rem/1.45 var(--mono); }
+.file-links { display: flex; flex-wrap: wrap; gap: .2rem .62rem; }
+footer { padding: 1rem 0 1.65rem; font-size: .84rem; color: var(--muted); }
+@media (max-width: 900px) { .asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 725px) {
+  .wrap { width: calc(100% - 32px); }
+  .banner, .harbor { grid-template-columns: minmax(0, 1fr); }
+  .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .harbor { padding: .6rem; }
+  .map-frame { padding: .32rem; }
+  .map { --u: 4px; }
+  .asset-grid { gap: .45rem; }
+}
+@media (max-width: 340px) {
+  .map { --u: 3px; }
+  .asset-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap banner">
+    <div><p class="eyebrow">GeoGame · Premiers essais</p><h1>Atelier pixel</h1></div>
+    <p class="head-note">19 esquisses industrielles à comparer. Chaque PNG correspond à une grille éditable, à raison d’une case par pixel.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="harbor" aria-labelledby="harbor-title">
+    <figure class="map-frame">
+      <div class="map" role="img" aria-label="Scène portuaire miniature de 64 pixels de côté. Deux usines, un train, des quais et des navires.">
+        <div class="tile land"></div><div class="tile sea"></div><div class="tile rail"></div><div class="tile coast"></div>
+        <img class="piece" src="industrie/acierie_1x.png" alt="" width="12" height="10" style="--x:7;--y:8;--w:12;--h:10"><img class="piece" src="industrie/centrale-thermique_1x.png" alt="" width="12" height="10" style="--x:27;--y:6;--w:12;--h:10"><img class="piece" src="industrie/entrepot_1x.png" alt="" width="9" height="7" style="--x:46;--y:15;--w:9;--h:7">
+        <img class="piece" src="ferroviaire/wagon-charbon_1x.png" alt="" width="5" height="4" style="--x:20;--y:27;--w:5;--h:4"><img class="piece" src="ferroviaire/wagon-charbon_1x.png" alt="" width="5" height="4" style="--x:26;--y:27;--w:5;--h:4"><img class="piece" id="train" src="ferroviaire/locomotive-a_1x.png" alt="" width="8" height="5" style="--x:32;--y:26;--w:8;--h:5">
+        <img class="piece" src="maritime/mat-dirigeable_1x.png" alt="" width="6" height="9" style="--x:55;--y:25;--w:6;--h:9"><img class="piece" src="maritime/dirigeable_1x.png" alt="" width="15" height="7" style="--x:44;--y:4;--w:15;--h:7">
+        <img class="piece" id="dock-left" src="port/quai-bois_1x.png" alt="" width="8" height="8" style="--x:9;--y:38;--w:8;--h:8"><img class="piece" id="dock-right" src="port/quai-bois_1x.png" alt="" width="8" height="8" style="--x:15;--y:38;--w:8;--h:8"><img class="piece" id="crane" src="port/grue-simple_1x.png" alt="" width="7" height="9" style="--x:11;--y:30;--w:7;--h:9">
+        <img class="piece" src="port/quai-maconne_1x.png" alt="" width="8" height="8" style="--x:38;--y:38;--w:8;--h:8"><img class="piece" src="port/quai-maconne_1x.png" alt="" width="8" height="8" style="--x:44;--y:38;--w:8;--h:8"><img class="piece" src="port/grue-treillis_1x.png" alt="" width="7" height="9" style="--x:42;--y:30;--w:7;--h:9">
+        <img class="piece" id="ship" src="maritime/cargo-a_1x.png" alt="" width="14" height="7" style="--x:12;--y:48;--w:14;--h:7"><img class="piece" src="maritime/cuirasse_1x.png" alt="" width="18" height="8" style="--x:42;--y:54;--w:18;--h:8">
+      </div>
+    </figure>
+    <div class="harbor-copy">
+      <h2 id="harbor-title">Un port en 64 × 64</h2>
+      <p>Compare les variantes au même emplacement. Observe ce qui se détache du rail, du rivage et de la mer.</p>
+      <div class="controls">
+        <label>Locomotive<select id="train-choice"><option value="locomotive-a">A · Chaudière basse</option><option value="locomotive-b">B · Cabine haute</option></select></label>
+        <label>Cargo<select id="ship-choice"><option value="cargo-a">A · Passerelle arrière</option><option value="cargo-b">B · Long pont</option></select></label>
+        <label>Quai de gauche<select id="dock-choice"><option value="bois">Bois et grue simple</option><option value="maconne">Maçonnerie et grue à treillis</option></select></label>
+      </div>
+    </div>
+  </section>
+  <div class="gallery-bar">
+    <nav aria-label="Familles de sprites"><a href="grands-formats.html">Grands formats</a><a href="propositions.html">Dix propositions</a><a href="#ferroviaire">Rail</a><a href="#maritime">Navires et dirigeables</a><a href="#port">Port</a><a href="#industrie">Industrie</a><a href="#terrain">Terrain</a></nav>
+    <div class="scale" id="scales" role="group" aria-label="Grossissement des aperçus"><span>Aperçus</span>
+      <button type="button" data-scale="1" aria-pressed="false">1×</button>
+      <button type="button" data-scale="2" aria-pressed="false">2×</button>
+      <button type="button" data-scale="8" aria-pressed="true">8×</button>
+    </div>
+  </div>
+
+    <section class="family" id="ferroviaire">
+      <h2>Rail</h2>
+      <div class="asset-grid">
+        <article class="asset">
+          <div class="sprite "><img src="ferroviaire/locomotive-a_1x.png" width="8" height="5" alt="Locomotive A" style="--w:8;--h:5"></div>
+          <div class="asset-info">
+            <h3>Locomotive A</h3>
+            <p class="size">8 × 5 px</p>
+            <p>Chaudière basse, deux roues et cheminée avancée.</p>
+            <p class="file-links"><a href="ferroviaire/locomotive-a.txt">Grille</a><a href="ferroviaire/locomotive-a_1x.png">PNG 1×</a><a href="ferroviaire/locomotive-a_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="ferroviaire/locomotive-b_1x.png" width="8" height="5" alt="Locomotive B" style="--w:8;--h:5"></div>
+          <div class="asset-info">
+            <h3>Locomotive B</h3>
+            <p class="size">8 × 5 px</p>
+            <p>Cabine haute, flanc de cuivre et trois roues.</p>
+            <p class="file-links"><a href="ferroviaire/locomotive-b.txt">Grille</a><a href="ferroviaire/locomotive-b_1x.png">PNG 1×</a><a href="ferroviaire/locomotive-b_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="ferroviaire/wagon-charbon_1x.png" width="5" height="4" alt="Wagon à charbon" style="--w:5;--h:4"></div>
+          <div class="asset-info">
+            <h3>Wagon à charbon</h3>
+            <p class="size">5 × 4 px</p>
+            <p>Tas de charbon au-dessus d’une caisse ouverte.</p>
+            <p class="file-links"><a href="ferroviaire/wagon-charbon.txt">Grille</a><a href="ferroviaire/wagon-charbon_1x.png">PNG 1×</a><a href="ferroviaire/wagon-charbon_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="ferroviaire/rail-horizontal_1x.png" width="8" height="8" alt="Voie ferrée" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Voie ferrée</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Tronçon horizontal à traverses sur talus.</p>
+            <p class="file-links"><a href="ferroviaire/rail-horizontal.txt">Grille</a><a href="ferroviaire/rail-horizontal_1x.png">PNG 1×</a><a href="ferroviaire/rail-horizontal_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="family" id="maritime">
+      <h2>Navires et dirigeables</h2>
+      <div class="asset-grid">
+        <article class="asset">
+          <div class="sprite water"><img src="maritime/cargo-a_1x.png" width="14" height="7" alt="Cargo A" style="--w:14;--h:7"></div>
+          <div class="asset-info">
+            <h3>Cargo A</h3>
+            <p class="size">14 × 7 px</p>
+            <p>Passerelle arrière et deux cales sombres.</p>
+            <p class="file-links"><a href="maritime/cargo-a.txt">Grille</a><a href="maritime/cargo-a_1x.png">PNG 1×</a><a href="maritime/cargo-a_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite water"><img src="maritime/cargo-b_1x.png" width="14" height="7" alt="Cargo B" style="--w:14;--h:7"></div>
+          <div class="asset-info">
+            <h3>Cargo B</h3>
+            <p class="size">14 × 7 px</p>
+            <p>Passerelle haute et long pont dégagé.</p>
+            <p class="file-links"><a href="maritime/cargo-b.txt">Grille</a><a href="maritime/cargo-b_1x.png">PNG 1×</a><a href="maritime/cargo-b_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite water"><img src="maritime/cuirasse_1x.png" width="18" height="8" alt="Cuirassé" style="--w:18;--h:8"></div>
+          <div class="asset-info">
+            <h3>Cuirassé</h3>
+            <p class="size">18 × 8 px</p>
+            <p>Superstructure centrale, tourelles et coque d’acier.</p>
+            <p class="file-links"><a href="maritime/cuirasse.txt">Grille</a><a href="maritime/cuirasse_1x.png">PNG 1×</a><a href="maritime/cuirasse_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite water"><img src="maritime/dirigeable_1x.png" width="15" height="7" alt="Dirigeable" style="--w:15;--h:7"></div>
+          <div class="asset-info">
+            <h3>Dirigeable</h3>
+            <p class="size">15 × 7 px</p>
+            <p>Enveloppe claire, empennage crénelé et petite nacelle.</p>
+            <p class="file-links"><a href="maritime/dirigeable.txt">Grille</a><a href="maritime/dirigeable_1x.png">PNG 1×</a><a href="maritime/dirigeable_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite water"><img src="maritime/mat-dirigeable_1x.png" width="6" height="9" alt="Mât de dirigeable" style="--w:6;--h:9"></div>
+          <div class="asset-info">
+            <h3>Mât de dirigeable</h3>
+            <p class="size">6 × 9 px</p>
+            <p>Fine tête d’amarrage et socle triangulaire.</p>
+            <p class="file-links"><a href="maritime/mat-dirigeable.txt">Grille</a><a href="maritime/mat-dirigeable_1x.png">PNG 1×</a><a href="maritime/mat-dirigeable_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="family" id="port">
+      <h2>Port</h2>
+      <div class="asset-grid">
+        <article class="asset">
+          <div class="sprite "><img src="port/quai-bois_1x.png" width="8" height="8" alt="Quai en bois" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Quai en bois</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Planches brunes, arête claire et deux appuis.</p>
+            <p class="file-links"><a href="port/quai-bois.txt">Grille</a><a href="port/quai-bois_1x.png">PNG 1×</a><a href="port/quai-bois_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="port/quai-maconne_1x.png" width="8" height="8" alt="Quai maçonné" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Quai maçonné</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Bord continu en pierre, sur le même ancrage.</p>
+            <p class="file-links"><a href="port/quai-maconne.txt">Grille</a><a href="port/quai-maconne_1x.png">PNG 1×</a><a href="port/quai-maconne_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="port/grue-simple_1x.png" width="7" height="9" alt="Grue simple" style="--w:7;--h:9"></div>
+          <div class="asset-info">
+            <h3>Grue simple</h3>
+            <p class="size">7 × 9 px</p>
+            <p>Flèche horizontale et vide sous le bras.</p>
+            <p class="file-links"><a href="port/grue-simple.txt">Grille</a><a href="port/grue-simple_1x.png">PNG 1×</a><a href="port/grue-simple_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="port/grue-treillis_1x.png" width="7" height="9" alt="Grue à treillis" style="--w:7;--h:9"></div>
+          <div class="asset-info">
+            <h3>Grue à treillis</h3>
+            <p class="size">7 × 9 px</p>
+            <p>Flèche à croisillons, même pied que la grue simple.</p>
+            <p class="file-links"><a href="port/grue-treillis.txt">Grille</a><a href="port/grue-treillis_1x.png">PNG 1×</a><a href="port/grue-treillis_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="family" id="industrie">
+      <h2>Industrie</h2>
+      <div class="asset-grid">
+        <article class="asset">
+          <div class="sprite "><img src="industrie/acierie_1x.png" width="12" height="10" alt="Aciérie" style="--w:12;--h:10"></div>
+          <div class="asset-info">
+            <h3>Aciérie</h3>
+            <p class="size">12 × 10 px</p>
+            <p>Deux hautes cheminées, sheds et ouvertures chaudes.</p>
+            <p class="file-links"><a href="industrie/acierie.txt">Grille</a><a href="industrie/acierie_1x.png">PNG 1×</a><a href="industrie/acierie_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="industrie/centrale-thermique_1x.png" width="12" height="10" alt="Centrale thermique" style="--w:12;--h:10"></div>
+          <div class="asset-info">
+            <h3>Centrale thermique</h3>
+            <p class="size">12 × 10 px</p>
+            <p>Une haute cheminée, chaufferie et corps en maçonnerie.</p>
+            <p class="file-links"><a href="industrie/centrale-thermique.txt">Grille</a><a href="industrie/centrale-thermique_1x.png">PNG 1×</a><a href="industrie/centrale-thermique_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="industrie/entrepot_1x.png" width="9" height="7" alt="Entrepôt portuaire" style="--w:9;--h:7"></div>
+          <div class="asset-info">
+            <h3>Entrepôt portuaire</h3>
+            <p class="size">9 × 7 px</p>
+            <p>Toit bas et grande baie sombre.</p>
+            <p class="file-links"><a href="industrie/entrepot.txt">Grille</a><a href="industrie/entrepot_1x.png">PNG 1×</a><a href="industrie/entrepot_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="family" id="terrain">
+      <h2>Terrain</h2>
+      <div class="asset-grid">
+        <article class="asset">
+          <div class="sprite "><img src="terrain/sol_1x.png" width="8" height="8" alt="Sol" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Sol</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Herbe mate avec deux accents de relief.</p>
+            <p class="file-links"><a href="terrain/sol.txt">Grille</a><a href="terrain/sol_1x.png">PNG 1×</a><a href="terrain/sol_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="terrain/mer_1x.png" width="8" height="8" alt="Mer" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Mer</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Eau mate et traits discrets de reflet.</p>
+            <p class="file-links"><a href="terrain/mer.txt">Grille</a><a href="terrain/mer_1x.png">PNG 1×</a><a href="terrain/mer_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+        <article class="asset">
+          <div class="sprite "><img src="terrain/rivage_1x.png" width="8" height="8" alt="Rivage" style="--w:8;--h:8"></div>
+          <div class="asset-info">
+            <h3>Rivage</h3>
+            <p class="size">8 × 8 px</p>
+            <p>Transition entre terre, liseré et eau.</p>
+            <p class="file-links"><a href="terrain/rivage.txt">Grille</a><a href="terrain/rivage_1x.png">PNG 1×</a><a href="terrain/rivage_view.png">Aperçu Grid</a></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  <footer><a href="README.md">Sources, palette et commande de rendu</a></footer>
+</main>
+<script>
+const imageAt = (id, folder, name) => {
+  document.getElementById(id).src = folder + '/' + name + '_1x.png';
+};
+document.getElementById('train-choice').addEventListener('change', event => imageAt('train', 'ferroviaire', event.target.value));
+document.getElementById('ship-choice').addEventListener('change', event => imageAt('ship', 'maritime', event.target.value));
+document.getElementById('dock-choice').addEventListener('change', event => {
+  const name = event.target.value;
+  imageAt('dock-left', 'port', 'quai-' + name);
+  imageAt('dock-right', 'port', 'quai-' + name);
+  imageAt('crane', 'port', name === 'bois' ? 'grue-simple' : 'grue-treillis');
+});
+const scales = [...document.querySelectorAll('#scales button')];
+for (const selected of scales) {
+  selected.addEventListener('click', () => {
+    for (const gallery of document.querySelectorAll('.asset-grid')) {
+      gallery.style.setProperty('--px', selected.dataset.scale + 'px');
+    }
+    for (const button of scales) button.setAttribute('aria-pressed', String(button === selected));
+  });
+}
+</script>
+</body>
+</html>

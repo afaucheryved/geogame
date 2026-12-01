@@ -1,0 +1,11 @@
+d = #222e32  contour encre
+h = #ddd2aa  chaux et lumière
+S = #718787  acier
+Y = #d19b57  laiton
+r = #9b5541  brique
+---
+.dd.d...
+.dh.d...
+.dhSSdd.
+ddSYYrrd
+.d.d..d.

@@ -1,0 +1,16 @@
+# Outils pour du pixel art sur grille fixe
+
+- **Le candidat le plus direct est `junyudev/pixel-art`.** Pour un côté maximal de 32 pixels, son mode **Grid** encode une palette et une grille texte, avec un caractère par pixel. Son outil local rend le PNG à taille native et vérifie les contraintes. Le dépôt annonce une compatibilité avec Codex et des dépendances Python `Pillow`, `NumPy` et `SciPy`. Le projet prévoit un mode de construction au-delà de 32 pixels et un mode de génération d’image facultatif. [Dépôt](https://github.com/junyudev/pixel-art) · [SKILL.md](https://github.com/junyudev/pixel-art/blob/main/skills/pixel-art/SKILL.md)
+- **Pixel Art Studio** propose aussi un parcours de grille et d’export, avec sources éditables et outils locaux. La connexion à PixelLab est facultative. [Documentation du skill](https://mingfenghong.github.io/pixel-art-studio/docs/getting-started.html)
+- **Une solution sur mesure peut se suffire d’un fichier de cases et d’un moteur de rendu.** Pillow sait écrire un pixel à une coordonnée. Aseprite propose `Image:drawPixel(x, y, color)` et un mode indexé, donc un éditeur manuel peut reprendre exactement le même dessin. [API Pillow](https://pillow.readthedocs.io/en/stable/reference/Image.html#PIL.Image.Image.putpixel) · [API Aseprite Image](https://aseprite.org/api/image) · [Couleurs indexées](https://aseprite.org/api/pixelcolor)
+- **PixelLab s’utilise aussi par MCP.** Le service propose objets, tuiles, changements de palette, tailles et édition d’images. Il convient pour chercher des variations. Pour une silhouette et des coordonnées verrouillées à la case, la grille explicite et sa validation sont le chemin le plus direct. [Outils MCP PixelLab](https://www.pixellab.ai/mcp) · [Options de couleur](https://www.pixellab.ai/docs/options/color)
+
+## Contrat de dessin à garder pour GeoGame
+
+1. **Entrée fixée par le projet.** Famille et identifiant, dimensions `W × H`, point d’ancrage, orientation, indices de palette, indice transparent, masque de contour et cellules verrouillées si nécessaire. Pour un quai amélioré, la prise au sol et les raccordements coïncident entre variantes.
+2. **L’agent fournit les couleurs.** Une ligne par rangée, un caractère autorisé dans chaque case. Autre format, une liste de changements `x, y, index de couleur` appliquée à une grille de départ. Ce format convient aux corrections et aux variantes d’une animation.
+3. **Un programme dessine les cases.** Vérifier les dimensions exactes, la palette, les coordonnées, le masque et les zones transparentes. Rejeter une entrée qui déborde ou modifie une case verrouillée. Écrire le PNG à 1×.
+4. **L’aperçu est un agrandissement.** Uniquement par facteur entier, au plus proche voisin. Conserver la grille texte comme original éditable, le PNG à 1× comme export.
+5. **Comparer des pièces dans la scène.** Juger le cargo à côté du cuirassé, l’aciérie à côté de la centrale et le quai en bois à côté du quai moderne. Le rendu peut garantir la grille et la palette. Le dessin des silhouettes reste une décision artistique.
+
+Les candidats ont été repérés et documentés. Les gabarits de la [charte graphique](08-graphismes.md) serviront aux essais lorsque tu donneras le signal.

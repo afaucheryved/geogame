@@ -1,0 +1,17 @@
+# Build output
+/target/
+/version-1/target/
+
+# Local review tooling and sessions
+/.lavish/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

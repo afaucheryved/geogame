@@ -1,0 +1,13 @@
+S = #7f8583  acier
+Y = #cb795c  rouille claire
+j = #613e36  rouille sombre
+y = #a94e37  rouille
+---
+........
+....jj..
+SS..yY..
+..j.jy..
+..j.jy..
+SS..yY..
+....jj..
+........

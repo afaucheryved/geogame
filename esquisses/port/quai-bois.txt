@@ -1,0 +1,13 @@
+W = #c9955d  bois clair ou cuivre
+w = #9c714c  bois
+b = #69493b  ombre de bois
+d = #222e32  contour encre
+---
+..WWWW..
+.WwwWWw.
+.WbwbWw.
+.WwwbWw.
+.dWWWWd.
+.dbbbbd.
+..b..b..
+........

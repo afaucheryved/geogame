@@ -1,0 +1,15 @@
+C = #a5ada0  maçonnerie
+V = #63a087  livrée claire
+Y = #d19b57  laiton
+d = #222e32  encre
+h = #ddd2aa  chaux
+v = #39766a  livrée vert-de-gris
+---
+.........
+..ddddd..
+.dCCCCCd.
+.dvvVvvd.
+ddvvvvvdd
+.dvYYvvd.
+.dhddhdd.
+..d..d...

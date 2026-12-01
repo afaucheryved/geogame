@@ -1,0 +1,38 @@
+Y = #cb795c  rouille claire
+Z = #9eb1b0  verre
+d = #313638  contour
+j = #613e36  rouille sombre
+s = #626969  acier sombre
+y = #a94e37  rouille
+z = #4c5759  cadre
+B = #7b493a  rouille sombre en coulure
+O = #af704b  oxyde ocre
+F = #8d7e6a  métal écaillé
+---
+......................
+..................jOj.
+..................jjjB
+.................OBysy
+.................y.js.
+................F..js.
+................Y.yys.
+...............YOyjBs.
+...............y.jy.s.
+...............Y.jB.s.
+..............O.yy..s.
+..............yBjy..s.
+.............yjjy...s.
+.............O.jB...s.
+.............Yyy....s.
+............Byjy....s.
+..ss.......yOjy.....s.
+..dd.......FjjB.....s.
+..ddjjjjjjjYjy......s.
+..ddjjjBjjOjjy......d.
+.jYOYYFYYOYjyjB....d..
+.jyByZZZZyjjyjBj......
+.jyOyzzzzByyyOyY......
+..yyByyOyyByyyOy......
+..jjjBjjjjjBjj........
+....jyyByyyOyBj.......
+....jjjjBjjjjjj.......

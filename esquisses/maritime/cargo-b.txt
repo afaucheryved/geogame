@@ -1,0 +1,13 @@
+d = #222e32  contour encre
+h = #ddd2aa  chaux et lumière
+w = #9c714c  bois
+b = #69493b  ombre de bois
+r = #9b5541  brique
+---
+..............
+....d.....d...
+...dh.....d...
+..dhhwwwwwwd..
+.ddwwwbbwwwddd
+..drrrrrrrrrd.
+...ddddddddd..

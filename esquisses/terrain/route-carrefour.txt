@@ -1,0 +1,12 @@
+g = #687451  terre
+f = #58674e  accotement
+w = #9c714c  bois ou terre battue
+---
+ggfwwfgg
+ggfwwfgg
+ffwwwwff
+wwwwwwww
+wwwwwwww
+ffwwwwff
+ggfwwfgg
+ggfwwfgg

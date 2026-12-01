@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGame · Grands formats</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3eddf; --panel: #e9dfc9; --white: #faf6ea; --ink: #223331; --muted: #46564e; --line: #c1b399; --rust: #864326; --night: #193435; --gold: #efc582;
+  --serif: Georgia, serif; --mono: ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.53 system-ui, sans-serif; }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.12; }
+h1 { font-size: clamp(2.5rem, 7vw, 4.9rem); letter-spacing: -.05em; }
+h2 { font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.04em; }
+h3 { font-size: 1.21rem; }
+a { color: var(--rust); text-underline-offset: .15em; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #995726; outline-offset: 3px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.wrap { width: min(1120px, calc(100% - 44px)); margin-inline: auto; }
+header { background: var(--night); color: #fff3d4; }
+.banner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .63fr); align-items: end; gap: .75rem 1.6rem; padding: 1.8rem 0 2.1rem; }
+.banner-note { color: #f2e3c2; max-width: 39ch; }
+.eyebrow, .size { font: .78rem/1.45 var(--mono); }
+.eyebrow { color: var(--gold); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .35rem; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .86fr); gap: 1rem 1.5rem; padding: 1rem; align-items: center; margin: 1.3rem 0 1.05rem; background: var(--panel); border: 1px solid var(--line); }
+.hero-copy p { margin-top: .5rem; color: var(--muted); font-size: .94rem; }
+.hero-copy .size { color: var(--rust); }
+.hero-copy label { display: flex; align-items: center; gap: .35rem; margin-top: .66rem; font-size: .88rem; cursor: pointer; }
+.hero-copy input { accent-color: var(--rust); }
+.toolbar { padding: .65rem 0; display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toolbar a, .toolbar span { font-size: .87rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .33rem; align-items: center; }
+.controls button { background: var(--white); color: var(--ink); border: 1px solid #a49172; padding: .24rem .46rem; }
+.controls button[aria-pressed="true"] { background: var(--night); color: #fff3d4; border-color: var(--night); }
+.family { border-bottom: 1px solid var(--line); padding: 1.3rem 0; }
+.asset-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .82rem; margin-top: .72rem; }
+.asset { min-width: 0; background: var(--white); border: 1px solid var(--line); }
+.surface { display: grid; place-items: center; min-width: 0; min-height: 152px; padding: .55rem; }
+.hero .surface { min-height: 222px; }
+.sea { background: #355a5c; }
+.land { background: #7a8567; }
+.art { position: relative; }
+.art img { display: block; width: auto; height: auto; image-rendering: pixelated; }
+.cannon { display: none; position: absolute; left: calc(var(--x)*var(--px)); top: calc(var(--y)*var(--px)); width: calc(var(--w)*var(--px)); height: calc(var(--h)*var(--px)); box-shadow: inset 0 0 0 1px #ffcf75; pointer-events: none; }
+.show-cannons .cannon { display: block; }
+.asset-copy { padding: .66rem .72rem; }
+.asset-copy p { margin-top: .27rem; font-size: .84rem; color: var(--muted); }
+.asset-copy .size { font-size: .76rem; color: var(--rust); }
+.links { display: flex; flex-wrap: wrap; gap: .24rem .58rem; }
+footer { padding: 1rem 0 1.6rem; color: var(--muted); font-size: .84rem; }
+@media (max-width: 740px) { .wrap { width: calc(100% - 32px); } .hero,.banner { grid-template-columns: minmax(0,1fr); } .asset-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 475px) { .asset-grid { grid-template-columns: minmax(0,1fr); } .hero .surface { min-height: 160px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap banner"><div><p class="eyebrow">GeoGame · Vue Détail</p><h1>Grands formats</h1></div><p class="banner-note">Chaque gabarit a trois fois la largeur et trois fois la hauteur de départ. Le pixel natif garde sa taille, ce qui donne neuf fois plus de cases à dessiner.</p></div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="detail-title">
+    <figure class="surface sea" data-sprite data-width="54">
+      <div class="art" id="gun-art">
+        <img src="grands-formats/cuirasse-dessus_1x.png" width="54" height="24" alt="Cuirassé vu strictement de dessus">
+        <span class="cannon" style="--x:3;--y:9;--w:6;--h:6" aria-hidden="true"></span>
+        <span class="cannon" style="--x:39;--y:9;--w:4;--h:6" aria-hidden="true"></span>
+        <span class="cannon" style="--x:48;--y:9;--w:4;--h:6" aria-hidden="true"></span>
+      </div>
+    </figure>
+    <div class="hero-copy">
+      <h2 id="detail-title">Lire les canons depuis le dessus</h2>
+      <p class="size">Cuirassé · 18 × 8 → 54 × 24</p>
+      <p>La caméra est à la verticale du pont. Trois tourelles occupent le même axe. Chaque paire de tubes se détache sur le pont clair.</p>
+      <label><input type="checkbox" id="cannon-toggle"> Repérer les trois paires de canons</label>
+    </div>
+  </section>
+  <div class="toolbar">
+    <a href="index.html">Atelier de sprites</a>
+    <div class="controls" role="group" aria-label="Grossissement des esquisses">
+      <span>Aperçu des pixels</span>
+      <button type="button" data-scale="1" aria-pressed="false">1×</button>
+      <button type="button" data-scale="4" aria-pressed="true">4×</button>
+      <button type="button" data-scale="8" aria-pressed="false">8×</button>
+    </div>
+  </div>
+  <section class="family"><h2>Navires vus de dessus</h2><div class="asset-grid">
+      <article class="asset"><div class="surface sea" data-sprite data-width="42"><div class="art"><img src="grands-formats/cargo-dessus_1x.png" width="42" height="21" alt="Cargo vu strictement de dessus"></div></div><div class="asset-copy"><h3>Cargo</h3><p class="size">14 × 7 → 42 × 21 px</p><p>Pont vu de haut, trois cales entre la passerelle arrière et la proue.</p><p class="links"><a href="grands-formats/cargo-dessus.txt">Grille</a><a href="grands-formats/cargo-dessus_1x.png">PNG natif</a><a href="grands-formats/cargo-dessus_view.png">Aperçu Grid</a></p></div></article>
+      <article class="asset"><div class="surface sea" data-sprite data-width="54"><div class="art"><img src="grands-formats/cuirasse-dessus_1x.png" width="54" height="24" alt="Cuirassé vu strictement de dessus"></div></div><div class="asset-copy"><h3>Cuirassé</h3><p class="size">18 × 8 → 54 × 24 px</p><p>Trois tourelles lisibles et deux tubes distincts par tourelle, sur une coque vue de haut.</p><p class="links"><a href="grands-formats/cuirasse-dessus.txt">Grille</a><a href="grands-formats/cuirasse-dessus_1x.png">PNG natif</a><a href="grands-formats/cuirasse-dessus_view.png">Aperçu Grid</a></p></div></article>
+      <article class="asset"><div class="surface sea" data-sprite data-width="48"><div class="art"><img src="grands-formats/petrolier-dessus_1x.png" width="48" height="21" alt="Pétrolier vu strictement de dessus"></div></div><div class="asset-copy"><h3>Pétrolier</h3><p class="size">16 × 7 → 48 × 21 px</p><p>Cuves et tuyauteries visibles sur le pont, avec la passerelle à l’arrière.</p><p class="links"><a href="grands-formats/petrolier-dessus.txt">Grille</a><a href="grands-formats/petrolier-dessus_1x.png">PNG natif</a><a href="grands-formats/petrolier-dessus_view.png">Aperçu Grid</a></p></div></article>
+  </div></section>
+  <section class="family"><h2>Bâtiments industriels</h2><div class="asset-grid">
+      <article class="asset"><div class="surface land" data-sprite data-width="36"><div class="art"><img src="grands-formats/acierie-3x_1x.png" width="36" height="30" alt="Aciérie"></div></div><div class="asset-copy"><h3>Aciérie</h3><p class="size">12 × 10 → 36 × 30 px</p><p>Deux corps d’atelier, deux cheminées, travée chaude et voie de service.</p><p class="links"><a href="grands-formats/acierie-3x.txt">Grille</a><a href="grands-formats/acierie-3x_1x.png">PNG natif</a><a href="grands-formats/acierie-3x_view.png">Aperçu Grid</a></p></div></article>
+      <article class="asset"><div class="surface land" data-sprite data-width="36"><div class="art"><img src="grands-formats/centrale-charbon-3x_1x.png" width="36" height="30" alt="Centrale à charbon"></div></div><div class="asset-copy"><h3>Centrale à charbon</h3><p class="size">12 × 10 → 36 × 30 px</p><p>Une haute cheminée, une halle claire et un parc à charbon.</p><p class="links"><a href="grands-formats/centrale-charbon-3x.txt">Grille</a><a href="grands-formats/centrale-charbon-3x_1x.png">PNG natif</a><a href="grands-formats/centrale-charbon-3x_view.png">Aperçu Grid</a></p></div></article>
+      <article class="asset"><div class="surface land" data-sprite data-width="27"><div class="art"><img src="grands-formats/entrepot-portuaire-3x_1x.png" width="27" height="21" alt="Entrepôt portuaire"></div></div><div class="asset-copy"><h3>Entrepôt portuaire</h3><p class="size">9 × 7 → 27 × 21 px</p><p>Toit longitudinal, trois baies de chargement et front de quai.</p><p class="links"><a href="grands-formats/entrepot-portuaire-3x.txt">Grille</a><a href="grands-formats/entrepot-portuaire-3x_1x.png">PNG natif</a><a href="grands-formats/entrepot-portuaire-3x_view.png">Aperçu Grid</a></p></div></article>
+  </div></section>
+  <footer>Palette industrielle de la charte GeoGame. Les liens donnent accès aux grilles, aux PNG natifs et aux aperçus du moteur Grid.</footer>
+</main>
+<script>
+const frames = [...document.querySelectorAll('[data-sprite]')];
+const buttons = [...document.querySelectorAll('[data-scale]')];
+let requested = 4;
+function resize() {
+  for (const frame of frames) {
+    const art = frame.querySelector('.art');
+    const picture = art.querySelector('img');
+    const width = Number(frame.dataset.width);
+    const available = frame.clientWidth - 20;
+    const scale = Math.max(1, Math.min(requested, Math.floor(available / width)));
+    art.style.setProperty('--px', scale + 'px');
+    picture.style.width = width * scale + 'px';
+    picture.style.height = Number(picture.getAttribute('height')) * scale + 'px';
+  }
+}
+for (const button of buttons) button.addEventListener('click', () => {
+  requested = Number(button.dataset.scale);
+  for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+  resize();
+});
+document.getElementById('cannon-toggle').addEventListener('change', event => {
+  document.getElementById('gun-art').classList.toggle('show-cannons', event.target.checked);
+});
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>

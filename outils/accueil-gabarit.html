@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGame · Dossier du projet</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3eddf;
+  --panel: #e9dfc9;
+  --white: #faf6ea;
+  --ink: #223331;
+  --muted: #46564e;
+  --line: #c1b399;
+  --rust: #864326;
+  --night: #193435;
+  --gold: #efc582;
+  --serif: Georgia, serif;
+  --mono: ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.53 system-ui, sans-serif; }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.12; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); letter-spacing: -.05em; }
+h2 { font-size: clamp(1.48rem, 3.5vw, 2.15rem); letter-spacing: -.03em; }
+h3 { font-size: 1.2rem; }
+a { color: var(--rust); text-underline-offset: .15em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 2px solid #995726; outline-offset: 3px; }
+code, pre { font-family: var(--mono); }
+code { padding: .07em .2em; background: var(--panel); overflow-wrap: anywhere; }
+pre { margin: 0; max-width: 100%; overflow: auto; font-size: .88rem; line-height: 1.5; tab-size: 2; }
+img { max-width: 100%; }
+.wrap { width: min(1320px, calc(100% - 48px)); margin-inline: auto; }
+header { background: var(--night); color: #fff3d4; }
+.header-inner { min-height: 74px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem 1rem; padding-block: .9rem; }
+.brand { color: #fff3d4; font: 700 1.65rem/1.15 var(--serif); text-decoration: none; }
+.header-label { color: var(--gold); font: .78rem/1.4 var(--mono); }
+.app { display: grid; grid-template-columns: minmax(0, 282px) minmax(0, 1fr); align-items: start; gap: 1.6rem; padding-block: 1.3rem 2rem; }
+.library { position: sticky; top: .7rem; border: 1px solid var(--line); background: var(--white); min-width: 0; }
+.library-body { padding: .8rem .85rem .55rem; }
+.library label { display: grid; min-width: 0; gap: .23rem; font-size: .83rem; font-weight: 650; }
+.library input, .library select { min-width: 0; min-height: 39px; width: 100%; padding: .3rem .44rem; border: 1px solid #9a8f76; border-radius: 0; background: #fffcf4; color: var(--ink); font-size: .88rem; }
+.filters { margin-top: .55rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.library-count { color: var(--muted); font-size: .77rem; margin-top: .52rem; }
+.results { max-height: min(69vh, 660px); overflow: auto; border-top: 1px solid var(--line); }
+.result-group { margin: 0; padding: .52rem .85rem .23rem; font: 700 .71rem/1.45 var(--mono); color: var(--rust); }
+.result { display: grid; gap: .08rem; text-decoration: none; color: var(--ink); padding: .42rem .85rem; border-left: 3px solid transparent; overflow-wrap: anywhere; }
+.result:hover { background: #ede3cd; }
+.result[aria-current="page"] { background: var(--panel); border-left-color: var(--rust); }
+.result strong { font-size: .87rem; font-weight: 650; }
+.result small { color: var(--muted); font: .69rem/1.35 var(--mono); }
+.empty { padding: .75rem .85rem; color: var(--muted); font-size: .88rem; }
+.main { min-width: 0; outline: none; scroll-margin-top: .6rem; }
+.hero { background: var(--panel); border: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); align-items: center; }
+.hero-copy { padding: clamp(1rem, 3vw, 2rem); }
+.hero-copy p { margin-top: .65rem; max-width: 35ch; color: var(--muted); }
+.hero-map { align-self: stretch; min-width: 0; padding: .75rem; background: var(--night); display: grid; align-items: center; }
+.hero-map img { display: block; width: 100%; height: auto; }
+.hero .hero-link { display: inline-block; font-size: .88rem; margin-top: .9rem; }
+.shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1.1rem; }
+.shortcut { display: block; min-width: 0; color: var(--ink); text-decoration: none; border-top: 2px solid var(--rust); padding: .65rem .6rem .5rem; }
+.shortcut:hover { background: var(--panel); }
+.shortcut strong { font: 500 1.24rem/1.2 var(--serif); color: var(--rust); }
+.shortcut p { margin-top: .32rem; font-size: .87rem; color: var(--muted); }
+.page-head { padding: .25rem 0 .9rem; border-bottom: 1px solid var(--line); margin-bottom: .95rem; }
+.page-kind { color: var(--rust); font: 700 .75rem/1.45 var(--mono); margin-bottom: .28rem; }
+.file-path { font: .77rem/1.45 var(--mono); color: var(--muted); overflow-wrap: anywhere; margin-top: .45rem; }
+.back-library { display: none; }
+.file-actions { display: flex; flex-wrap: wrap; gap: .35rem .95rem; margin-top: .45rem; font-size: .86rem; }
+.prose { max-width: 84ch; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { scroll-margin-top: .5rem; margin-top: 1.2rem; }
+.prose h2 { margin-top: 1.5rem; }
+.prose p, .prose ul, .prose ol, .prose pre, .prose blockquote { margin-top: .65rem; }
+.prose p { white-space: pre-line; }
+.prose li { margin-bottom: .28rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; }
+.prose pre, .text-source { background: #f9f4e7; border: 1px solid var(--line); padding: .65rem; }
+.prose blockquote { margin-left: 0; padding-left: .72rem; border-left: 2px solid var(--line); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.1rem 0; }
+.preview-image { background: var(--night); padding: min(2vw, 1rem); }
+.preview-image img { display: block; max-width: 100%; height: auto; margin: auto; }
+.sprite-frame { background: #314b49; padding: .8rem; }
+.sprite-preview { display: flex; align-items: center; min-height: 125px; background: #d7cdaf; padding: .4rem; overflow: auto; }
+.sprite-preview img { display: block; flex: none; margin-inline: auto; max-width: none; height: auto; }
+.pixel-art { image-rendering: pixelated; image-rendering: crisp-edges; }
+.sprite-frame .scale { color: #fff2d6; margin-bottom: .65rem; }
+.scale { display: flex; align-items: center; flex-wrap: wrap; gap: .36rem; font-size: .85rem; }
+.scale button { background: #fbf5e7; border: 1px solid #a49172; color: var(--ink); min-width: 38px; padding: .22rem .45rem; }
+.scale button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
+details { margin-top: .8rem; }
+summary { color: var(--rust); font-weight: 650; font-size: .92rem; cursor: pointer; }
+details pre, details img { margin-top: .5rem; }
+.page-preview { width: 100%; min-height: max(580px, 70vh); border: 1px solid var(--line); background: var(--white); display: block; }
+.visual-gallery { margin-top:1.35rem; padding-top:.82rem; border-top:1px solid var(--line); scroll-margin-top:.6rem; }
+.visual-grid { margin-top:.65rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr)); gap:.55rem; }
+.visual-item { min-width:0; display:block; border:1px solid var(--line); background:var(--white); color:var(--ink); text-decoration:none; overflow:hidden; }
+.visual-art { display:grid; place-items:center; min-height:87px; padding:.3rem; background:#526669; }
+.visual-art img { display:block; max-width:100%; max-height:75px; object-fit:contain; height:auto; }
+.visual-label { display:block; padding:.32rem .45rem; font-size:.8rem; overflow-wrap:anywhere; }
+.visual-item:hover .visual-label { text-decoration:underline; }
+.footer { display: flex; flex-wrap: wrap; gap: .45rem 1.4rem; border-top: 1px solid var(--line); padding: .9rem 0 1.5rem; color: var(--muted); font-size: .82rem; }
+@media (max-width: 940px) { .app { grid-template-columns: minmax(0, 232px) minmax(0, 1fr); gap: 1rem; } .hero { grid-template-columns: minmax(0, 1fr); } .hero-map { padding: .55rem; } }
+@media (max-width: 700px) {
+  .wrap { width: calc(100% - 28px); }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .library { position: static; }
+  .results { max-height: 238px; }
+  .back-library { display: inline-block; border: 0; padding: 0; background: transparent; color: var(--rust); text-decoration: underline; }
+  .shortcuts { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .shortcut { border-top-width: 1px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner"><a class="brand" href="#">GeoGame</a><a class="header-label" href="#visuels">Galerie graphique</a></div>
+</header>
+<div class="wrap app">
+  <aside class="library" aria-label="Explorateur des fichiers">
+    <div class="library-body">
+      <label>Rechercher un fichier<input type="search" id="search" placeholder="Gare, dirigeable…"></label>
+      <div class="filters">
+        <label>Dossier<select id="domain"><option value="">Tous</option></select></label>
+        <label>Format<select id="type"><option value="">Tous</option></select></label>
+      </div>
+      <p class="library-count" id="count" aria-live="polite"></p>
+    </div>
+    <nav class="results" id="results" aria-label="Résultats de la recherche"></nav>
+  </aside>
+  <main class="main" id="content" tabindex="-1">
+    <noscript>Consulter le <a href="lor/README.md">lore</a>, le <a href="lor/diagramme.html">diagramme</a> et les <a href="esquisses/index.html">esquisses</a>.</noscript>
+  </main>
+</div>
+<footer class="wrap footer">
+  <span>Après une modification des fichiers, reconstruire l’accueil avec <code>python3 outils/generer-index.py</code>.</span>
+  <a href="outils/generer-index.py">Script d’actualisation</a>
+</footer>
+
+<script type="application/json" id="project-files">__PROJECT_FILES__</script>
+<script>
+(() => {
+  const files = JSON.parse(document.getElementById('project-files').textContent);
+  const byPath = new Map(files.map(file => [file.path, file]));
+  const content = document.getElementById('content');
+  const results = document.getElementById('results');
+  const count = document.getElementById('count');
+  const search = document.getElementById('search');
+  const domain = document.getElementById('domain');
+  const type = document.getElementById('type');
+  const fakeRoot = new URL('https://geogame.invalid/');
+  let current = '';
+  let spriteSizeObserver;
+
+  function node(tag, text, className) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function link(label, href, external = false) {
+    const anchor = node('a', label);
+    anchor.href = href;
+    if (external) {
+      anchor.target = '_blank';
+      anchor.rel = 'noopener';
+    }
+    return anchor;
+  }
+
+  function route(path, anchor = '') {
+    const params = new URLSearchParams({f: path});
+    if (anchor) params.set('ancre', anchor);
+    return '#' + params.toString();
+  }
+
+  function normalize(value) {
+    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  }
+
+  function renderResults() {
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    const matches = files.filter(file => {
+      const field = normalize([file.title, file.path, file.family, file.description].filter(Boolean).join(' '));
+      return (!domain.value || file.domain === domain.value)
+        && (!type.value || file.type === type.value)
+        && words.every(word => field.includes(word));
+    });
+    count.textContent = matches.length + (matches.length === 1 ? ' élément' : ' éléments');
+    results.replaceChildren();
+    if (!matches.length) {
+      results.append(node('p', 'Aucun fichier trouvé.', 'empty'));
+      return;
+    }
+    let previous = '';
+    for (const file of matches) {
+      if (file.domain !== previous) {
+        results.append(node('p', file.domain, 'result-group'));
+        previous = file.domain;
+      }
+      const entry = link('', route(file.path));
+      entry.className = 'result';
+      if (file.path === current) entry.setAttribute('aria-current', 'page');
+      entry.append(node('strong', file.title), node('small', file.family || file.type));
+      results.append(entry);
+    }
+  }
+
+  function fileHeader(file, links = []) {
+    const header = node('div', '', 'page-head');
+    header.append(node('p', file.domain + ' · ' + (file.family || file.type), 'page-kind'));
+    header.append(node('h1', file.title), node('p', file.path, 'file-path'));
+    const actions = node('div', '', 'file-actions');
+    const back = node('button', 'Liste des fichiers', 'back-library');
+    back.type = 'button';
+    back.addEventListener('click', () => {
+      search.scrollIntoView({block: 'center'});
+      search.focus({preventScroll: true});
+    });
+    actions.append(link('Ouvrir le fichier', file.path, true), ...links, back);
+    header.append(actions);
+    content.append(header);
+  }
+
+  function resolveLink(label, target, file) {
+    let url;
+    try {
+      url = new URL(target, new URL(file.path, fakeRoot));
+    } catch {
+      return document.createTextNode(label);
+    }
+    if (url.origin === fakeRoot.origin) {
+      let path;
+      let anchor;
+      try {
+        path = decodeURIComponent(url.pathname.slice(1));
+        anchor = decodeURIComponent(url.hash.slice(1));
+      } catch {
+        return document.createTextNode(label);
+      }
+      return byPath.has(path)
+        ? link(label, route(path, anchor))
+        : link(label, url.pathname.slice(1) + url.hash, true);
+    }
+    return url.protocol === 'https:' || url.protocol === 'http:'
+      ? link(label, url.href, true)
+      : document.createTextNode(label);
+  }
+
+  function inline(element, text, file) {
+    const tokens = /(\[([^\]]+)\]\(([^)]+)\))|(\x60([^\x60]+)\x60)|(\*\*([^*]+)\*\*)|(\*([^*]+)\*)/g;
+    let offset = 0;
+    for (const match of text.matchAll(tokens)) {
+      element.append(document.createTextNode(text.slice(offset, match.index)));
+      if (match[1]) element.append(resolveLink(match[2], match[3], file));
+      else if (match[4]) element.append(node('code', match[5]));
+      else if (match[6]) element.append(node('strong', match[7]));
+      else element.append(node('em', match[9]));
+      offset = match.index + match[0].length;
+    }
+    element.append(document.createTextNode(text.slice(offset)));
+    return element;
+  }
+
+  function markdown(file) {
+    const note = node('article', '', 'prose');
+    const lines = file.text.split(/\r?\n/);
+    let list;
+    let paragraphs = [];
+    function flush() {
+      if (paragraphs.length) note.append(inline(node('p'), paragraphs.join('\n'), file));
+      paragraphs = [];
+    }
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+      const anchor = /^<a id="([A-Za-z0-9_-]+)"><\/a>$/.exec(line.trim());
+      const item = /^\s*(?:([-*])\s+|(\d+)\.\s+)(.+)$/.exec(line);
+      if (!line.trim()) {
+        flush();
+        list = undefined;
+      } else if (line.startsWith('\x60\x60\x60')) {
+        flush();
+        list = undefined;
+        const code = [];
+        while (++i < lines.length && !lines[i].startsWith('\x60\x60\x60')) code.push(lines[i]);
+        note.append(node('pre', code.join('\n')));
+      } else if (heading) {
+        flush();
+        list = undefined;
+        if (heading[1].length > 1 || note.children.length > 0) {
+          note.append(inline(node('h' + Math.max(2, heading[1].length)), heading[2], file));
+        }
+      } else if (anchor) {
+        flush();
+        list = undefined;
+        const marker = node('div');
+        marker.id = 'doc-' + anchor[1];
+        note.append(marker);
+      } else if (item) {
+        flush();
+        const kind = item[1] ? 'ul' : 'ol';
+        if (!list || list.localName !== kind) {
+          list = node(kind);
+          if (item[2]) list.start = Number(item[2]);
+          note.append(list);
+        }
+        list.append(inline(node('li'), item[3], file));
+      } else if (/^---+$/.test(line)) {
+        flush();
+        list = undefined;
+        note.append(node('hr'));
+      } else if (line.startsWith('> ')) {
+        flush();
+        list = undefined;
+        note.append(inline(node('blockquote'), line.slice(2), file));
+      } else {
+        list = undefined;
+        paragraphs.push(line);
+      }
+    }
+    flush();
+    return note;
+  }
+
+  function details(label, child) {
+    const container = node('details');
+    container.append(node('summary', label), child);
+    return container;
+  }
+
+  function image(src, alt) {
+    const picture = node('img');
+    picture.src = src;
+    picture.alt = alt;
+    return picture;
+  }
+
+  function sprite(file) {
+    const actions = [];
+    if (file.native) actions.push(link('PNG natif', file.native, true));
+    if (file.preview) actions.push(link('Aperçu Grid', file.preview, true));
+    fileHeader(file, actions);
+    if (file.native) {
+      const frame = node('div', '', 'sprite-frame');
+      const scales = node('div', '', 'scale');
+      const backdrop = node('div', '', 'sprite-preview');
+      const picture = image(file.native, file.title);
+      picture.className = 'pixel-art';
+      const factors = [1, 4, 8];
+      const buttons = factors.map(factor => node('button', factor + '×'));
+      const label = node('span', 'Grossissement');
+      let selected = 8;
+      function scale() {
+        const width = file.size?.[0] ?? picture.naturalWidth;
+        const height = file.size?.[1] ?? picture.naturalHeight;
+        if (width && height) {
+          const box = getComputedStyle(backdrop);
+          const innerWidth = backdrop.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+          const factor = Math.max(1, Math.min(selected, Math.floor(innerWidth / width)));
+          picture.style.width = width * factor + 'px';
+          label.textContent = width + ' × ' + height + ' px · aperçu ' + factor + '×';
+        }
+        buttons.forEach((button, index) => {
+          button.setAttribute('aria-pressed', String(factors[index] === selected));
+        });
+      }
+      buttons.forEach((button, index) => {
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          selected = factors[index];
+          scale();
+        });
+      });
+      scales.append(label, ...buttons);
+      backdrop.append(picture);
+      frame.append(scales, backdrop);
+      content.append(frame);
+      picture.addEventListener('load', scale);
+      spriteSizeObserver = new ResizeObserver(scale);
+      spriteSizeObserver.observe(backdrop);
+      scale();
+    }
+    const grid = details('Grille de pixels éditable', node('pre', file.text, 'text-source'));
+    grid.open = !file.native;
+    content.append(grid);
+    if (file.preview) {
+      const preview = image(file.preview, 'Aperçu Grid de ' + file.title);
+      preview.className = 'pixel-art';
+      content.append(details('Aperçu quadrillé et silhouette', preview));
+    }
+  }
+
+  function overview() {
+    const hero = node('section', '', 'hero');
+    const intro = node('div', '', 'hero-copy');
+    intro.append(node('h1', 'Le dossier GeoGame'));
+    intro.append(node('p', 'Retrouve les règles, les cartes et les dessins du jeu. Explore un dossier ou cherche un élément par son nom.'));
+    const brief = link('Lire le brief de départ', route('prompt.md'));
+    brief.className = 'hero-link';
+    intro.append(brief);
+    const play = link("Jouer à GeoGame · Version 1", "http://127.0.0.1:4217/", true);
+    play.className = "hero-link";
+    intro.append(play);
+    hero.append(intro);
+    if (byPath.has('.lavish/geogame-carte.png')) {
+      const map = link('', route('.lavish/geogame-carte.png'));
+      map.className = 'hero-map';
+      map.append(image('.lavish/geogame-carte.png', 'Carte du bassin industriel de GeoGame'));
+      hero.append(map);
+    }
+    const shortcuts = node('div', '', 'shortcuts');
+    for (const [path, title, description] of [
+      ['lor/diagramme.html', 'Diagramme du lore', 'Suivre les liens entre ressources, infrastructures et événements.'],
+      ['lor/11-vues-du-terrain.md', 'Vues du terrain', 'Lire les règles de Détail, Territoire et Plan industriel.'],
+      ['esquisses/terminal.html', 'Terminal portuaire', 'Voir les grues, les zones de stockage et la voie de chargement réunies.'],
+    ]) {
+      if (!byPath.has(path)) continue;
+      const shortcut = link('', route(path));
+      shortcut.className = 'shortcut';
+      shortcut.append(node('strong', title), node('p', description));
+      shortcuts.append(shortcut);
+    }
+    const gallery = node('section', '', 'visual-gallery');
+    gallery.id = 'visuels';
+    gallery.append(node('h2', 'Galerie graphique'));
+    const wall = node('div', '', 'visual-grid');
+    const pictures = files.filter(file => file.native || file.type === 'Image');
+    const terminal = pictures.findIndex(file => file.path === 'esquisses/terminal-integre.txt');
+    if (terminal > 0) pictures.unshift(...pictures.splice(terminal, 1));
+    for (const file of pictures) {
+      const tile = link('', route(file.path));
+      tile.className = 'visual-item';
+      const stage = node('div', '', 'visual-art');
+      const thumbnail = image(file.native || file.path, file.title);
+      if (file.native) thumbnail.className = 'pixel-art';
+      thumbnail.loading = 'lazy';
+      if (file.size) thumbnail.width = Math.min(file.size[0] * 4, 170);
+      stage.append(thumbnail);
+      tile.append(stage, node('span', file.title, 'visual-label'));
+      wall.append(tile);
+    }
+    gallery.append(wall);
+    content.append(hero, shortcuts, gallery);
+  }
+
+  function renderPage(scrollToContent = false) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const file = byPath.get(params.get('f'));
+    current = file?.path || '';
+    spriteSizeObserver?.disconnect();
+    spriteSizeObserver = undefined;
+    content.replaceChildren();
+    if (!file) overview();
+    else if (file.type === 'Sprite') sprite(file);
+    else {
+      fileHeader(file);
+      if (file.type === 'Texte') {
+        content.append(markdown(file), details('Source Markdown', node('pre', file.text, 'text-source')));
+      } else if (file.type === 'Image') {
+        const box = node('figure', '', 'preview-image');
+        box.append(image(file.path, file.title));
+        content.append(box);
+      } else if (file.type === 'Page') {
+        const frame = node('iframe', '', 'page-preview');
+        frame.title = 'Aperçu · ' + file.title;
+        frame.sandbox = 'allow-scripts allow-popups';
+        frame.src = file.path + (params.get('ancre') ? '#' + encodeURIComponent(params.get('ancre')) : '');
+        content.append(frame);
+      }
+    }
+    renderResults();
+    const marker = document.getElementById(location.hash === '#visuels' ? 'visuels' : 'doc-' + (params.get('ancre') || ''));
+    if (marker) marker.scrollIntoView();
+    else if (scrollToContent) content.scrollIntoView({block: 'start'});
+    if (scrollToContent) content.focus({preventScroll: true});
+  }
+
+  for (const name of new Set(files.map(file => file.domain))) domain.add(new Option(name, name));
+  for (const name of new Set(files.map(file => file.type))) type.add(new Option(name, name));
+  search.addEventListener('input', renderResults);
+  domain.addEventListener('change', renderResults);
+  type.addEventListener('change', renderResults);
+  window.addEventListener('hashchange', () => renderPage(true));
+  renderPage(Boolean(location.hash) && matchMedia('(max-width: 700px)').matches);
+})();
+</script>
+</body>
+</html>

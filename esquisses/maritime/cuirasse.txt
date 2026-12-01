@@ -1,0 +1,13 @@
+d = #222e32  contour encre
+S = #718787  acier
+C = #a5ada0  maçonnerie
+s = #4c5f62  acier sombre
+---
+.........d........
+.......d.Sd.......
+.....ddSSSdd......
+..dSSSdSSSSdSSd...
+.ddSSdSSCCSSdSSdd.
+ddSSSSSSSSSSSSSSdd
+.ddssssssssssssdd.
+..dddddddddddddd..

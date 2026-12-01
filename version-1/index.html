@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoGame · Version 1</title>
+  <link rel="icon" href="/esquisses/desserte/gare-saline_1x.png">
+  <link rel="stylesheet" href="/version-1/style.css">
+  <script defer src="/version-1/carte.js"></script>
+  <script defer src="/version-1/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><h1>GEOGAME</h1><p>VERSION 1 / BAC À SABLE</p></div>
+    </div>
+    <div class="controls" aria-label="Contrôle de la simulation">
+      <div class="clock"><span id="run-lamp" class="lamp"></span><span id="run-state">Connexion</span><strong id="clock">00:00</strong></div>
+      <button type="button" class="primary" id="toggle-play" disabled>Ⅱ Pause</button>
+      <button type="button" id="restart" disabled>↺ Recommencer</button>
+      <div class="speed" role="group" aria-label="Vitesse">
+        <button type="button" data-speed="1" aria-pressed="false" disabled>1×</button>
+        <button type="button" data-speed="2" aria-pressed="true" disabled>2×</button>
+        <button type="button" data-speed="4" aria-pressed="false" disabled>4×</button>
+        <button type="button" data-speed="8" aria-pressed="false" disabled>8×</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel map-panel" aria-labelledby="map-title">
+      <header class="panel-head map-head">
+        <div><p class="eyebrow">VUE 1 · DÉTAIL</p><h2 id="map-title">Île des Forges</h2></div>
+        <div class="map-tools">
+          <button type="button" id="labels" aria-pressed="true">Repères</button>
+          <div class="zoom" role="group" aria-label="Zoom de la carte">
+            <button type="button" id="zoom-out" aria-label="Réduire le zoom">−</button>
+            <output id="zoom-label">1×</output>
+            <button type="button" id="zoom-in" aria-label="Augmenter le zoom">+</button>
+          </div>
+        </div>
+      </header>
+      <div id="map-window" class="map-window" tabindex="0" aria-label="Carte de l’île. Glisse ou utilise les flèches pour te déplacer.">
+        <canvas id="island" width="720" height="400" aria-label="Île pixelisée où une voie ferrée relie puits de mine, carrière, gare, centrale, aciérie et port."></canvas>
+      </div>
+      <footer class="map-foot">
+        <span><kbd>CLIC</kbd> Inspecter une case</span>
+        <span><kbd>MOLETTE</kbd> Zoom en pixels</span>
+        <button id="coord" type="button" title="Insérer les coordonnées dans le chat" disabled>CASE — / —</button>
+      </footer>
+    </section>
+
+    <aside class="right" aria-label="Ressources et état des sites">
+      <section class="panel ledger" aria-labelledby="ledger-title">
+        <header class="panel-head"><div><p class="eyebrow">BILAN DE LA PARTIE</p><h2 id="ledger-title">Ressources</h2></div></header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Ressource</th><th scope="col">Stock</th><th scope="col">Produit</th><th scope="col">Consommé</th><th scope="col">Exporté</th></tr></thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+        <div class="port-stats">
+          <div><span class="eyebrow">EXPORT MARITIME</span><strong id="exported-total">0</strong><span>poutrelles</span></div>
+          <div><span class="eyebrow">SOUTE DU CARGO</span><strong id="ship-fill">0 / 10</strong><span id="ship-phase">À quai</span><progress id="ship-meter" value="0" max="10" aria-label="Remplissage du cargo"></progress></div>
+        </div>
+      </section>
+
+      <details class="panel audit" id="audit" aria-labelledby="sites-title">
+        <summary class="panel-head"><h2 id="sites-title">État des sites</h2></summary>
+        <ul class="site-list" id="sites"></ul>
+        <div class="inspection" id="inspection"><span>Sélectionne un site ou une case pour l’inspecter.</span></div>
+      </details>
+    </aside>
+
+    <details class="panel chat" open aria-labelledby="chat-title">
+      <summary class="panel-head"><h2 id="chat-title">Chat avec le MJ</h2><span class="badge"><span class="lamp on"></span> AGENT IA</span></summary>
+      <div id="messages" class="messages" role="log" aria-live="polite">
+        <div class="message"><span class="speaker">MJ</span><p>Demande-moi de modifier l’île ou d’examiner un site. Un clic sur la carte donne les coordonnées.</p></div>
+      </div>
+      <div class="examples" aria-label="Exemples à saisir">
+        <button type="button" data-command="Que peux-tu faire sur cette île ?">Aide</button>
+        <button type="button" data-command="Coupe la liaison de l’aciérie sur la case 44, 24.">Couper l’aciérie</button>
+        <button type="button" data-command="Rétablis le rail en 44, 24.">Rétablir la voie</button>
+        <button type="button" data-command="Place un train nommé renfort sur la voie d’évitement en 25, 20.">Ajouter un train</button>
+      </div>
+      <form class="chat-input" id="chat-form" autocomplete="off">
+        <label class="sr-only" for="command">Commande au MJ</label>
+        <span aria-hidden="true">›</span>
+        <input id="command" maxlength="300" required placeholder="Déplace la gare en 28, 25…">
+        <button class="primary" id="send" type="submit" disabled>Envoyer ↵</button>
+      </form>
+    </details>
+
+    <p id="connection" class="connection" role="status">Connexion au moteur Rust…</p>
+  </main>
+</body>
+</html>

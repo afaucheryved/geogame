@@ -1,0 +1,17 @@
+d = #222e32
+s = #343a3c
+k = #414547
+g = #585c5d
+h = #929695
+m = #a8b2b1
+b = #856052
+w = #ded3ad
+---
+..dddd....dd..
+..dkksd...sd..
+..dmksdhhhhgd.
+..dskkgkkkkgsd
+ddkskssssssksd
+ddbbggkggkdwwd
+.ddsddhddhdds.
+..d...d..d....

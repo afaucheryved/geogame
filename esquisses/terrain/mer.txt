@@ -1,0 +1,12 @@
+m = #284f51  eau de surface
+E = #336167  reflet d’eau
+e = #183735  eau sombre
+---
+mmmmmmmm
+mmmmmmmm
+mmmEEmmm
+mmmmmmmm
+mmmmmmmm
+mmmmmmmm
+mmeemmmm
+mmmmmmmm

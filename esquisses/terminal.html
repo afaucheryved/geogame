@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGame · Terminal portuaire</title>
+<style>
+:root { --ink:#223331;--paper:#f3eddf;--line:#bfb299;--rust:#864326;--night:#193435;--gold:#efc582 }
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 system-ui,sans-serif}
+h1,h2,p,figure{margin:0}
+header{background:var(--night);color:#fff3d4}
+.wrap{width:min(1120px,calc(100% - 36px));margin-inline:auto}
+.banner{padding:1.55rem 0 1.8rem}
+.eyebrow{font:700 .74rem/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:.4rem}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.11;letter-spacing:-.04em}
+h1{font-size:clamp(2.4rem,6.8vw,4.6rem)}
+h2{font-size:1.34rem}
+.plate{padding:1rem;margin:1.1rem 0 .65rem;background:#526669;display:flex;overflow:auto}
+.plate img,.plate canvas{display:block;flex:none;margin-inline:auto;width:var(--scene-width,448px);max-width:none;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.plate canvas,.plate.is-moving img{display:none}
+.plate.is-moving canvas{display:block}
+.rail-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .8rem;margin-top:.8rem;color:#46564e;font-size:.86rem}
+.rail-controls button{font:inherit;background:var(--night);color:#fff3d4;border:1px solid var(--night);padding:.34rem .68rem;cursor:pointer}
+.rail-controls button:focus-visible{outline:2px solid #995726;outline-offset:3px}
+a{color:var(--rust);text-underline-offset:.15em}
+a:focus-visible{outline:2px solid #995726;outline-offset:3px}
+figcaption{display:flex;flex-wrap:wrap;gap:.32rem .8rem;justify-content:space-between;font-size:.86rem;color:#46564e}
+.links{display:flex;flex-wrap:wrap;gap:.32rem .85rem}
+.flow{margin-top:1rem;padding:1rem 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem 1.2rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flow p{margin-top:.34rem;color:#46564e;font-size:.9rem}
+footer{padding:1rem 0 1.5rem;font-size:.84rem}
+@media(max-width:850px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.flow{grid-template-columns:minmax(0,1fr)}.plate{padding:.35rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap banner"><p class="eyebrow">GeoGame · Vue Détail</p><h1>Terminal portuaire</h1></div></header>
+<main class="wrap">
+  <figure>
+    <div class="plate" role="img" aria-label="De gauche à droite, une carrière en gradins avec une pelle à vapeur, un puits à chevalement, puis un terminal avec usines, fret, silos et navires. Une voie ferrée continue relie les trois sites.">
+      <img id="terminal-image" src="terminal-integre_1x.png" width="448" height="163" alt="">
+      <canvas id="terminal-animation" width="448" height="163" aria-hidden="true"></canvas>
+    </div>
+    <figcaption><span>Fond gris réservé à l’aperçu. Le PNG natif de 448 × 163 est transparent. <span id="zoom">Aperçu 1×.</span></span><span class="links"><a href="terminal-integre_1x.png">Ouvrir le PNG</a><a href="terminal-integre.txt">Grille intégrale</a></span></figcaption>
+  </figure>
+  <div class="rail-controls"><button type="button" id="train-toggle" aria-pressed="false">Animer la desserte</button><span id="train-status" role="status">À l’arrêt · Terminal portuaire</span></div>
+  <div class="flow">
+    <article><h2>Extraire</h2><p>Le chevalement à molettes dessert le puits. Dans la carrière voisine, une pelle à vapeur à godet travaille au pied des gradins.</p></article>
+    <article><h2>Débarquer</h2><p>Le quai jointif porte les grues rouille à bras incliné. Leur petite cabine arrière reçoit le contrepoids et la cheminée.</p></article>
+    <article><h2>Stocker</h2><p>Côté terre, les cases organisent caisses, poutres, charbon et minerai. Les silos se touchent sur un socle commun. Les cuves à pétrole ont un dôme bas et les silos à céréales un toit conique en tôle nervurée.</p></article>
+    <article><h2>Charger et évacuer</h2><p>Les grues à flèche horizontale et à chariot chargent les wagons. La locomotive manœuvre entre le port, le puits et la carrière. La vapeur s’échappe des côtés au départ et au freinage.</p></article>
+  </div>
+  <footer class="links"><a href="../index.html#f=esquisses%2Fdesserte%2Fchevalement-mine.txt">Sprite du chevalement</a><a href="../index.html#f=esquisses%2Fdesserte%2Fpelle-vapeur.txt">Sprite de la pelle à vapeur</a><a href="desserte.html#industrie">Usines et fumée animée</a><a href="../index.html#visuels">Galerie principale</a></footer>
+</main>
+<script src="outils/terminal-animation.js"></script>
+</body>
+</html>

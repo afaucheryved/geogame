@@ -1,0 +1,13 @@
+Y = #d19b57  laiton
+d = #222e32  contour encre
+s = #4c5f62  acier sombre
+---
+...Y..
+..Yd..
+..Ys..
+..Ys..
+..Ys..
+..Ys..
+.sYss.
+..sss.
+.ddddd

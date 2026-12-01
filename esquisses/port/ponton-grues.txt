@@ -1,0 +1,22 @@
+Y = #d19b57  laiton
+w = #9c714c  bois ou terre battue
+b = #69493b  ombre des caisses
+d = #222e32  encre
+W = #c9955d  arête éclairée
+h = #ddd2aa  chaux et lumière
+C = #a5ada0  maçonnerie
+s = #4c5f62  acier sombre
+---
+...YYYYY...YYYY...
+...YwYwY...Y..w...
+...YY..w...Y..w...
+...Y...w...Y..w...
+...Y....bb.Y......
+...Y....ww.Y......
+...d...Www.d..Ww..
+..ddd..Www.dddww..
+.hChhhhhhhhhhhhhC.
+.hCCCCCCCCCCCCCCs.
+.dssssssssssssssd.
+...s...s...s...s..
+...s...s...s...s..

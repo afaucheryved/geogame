@@ -1,0 +1,13 @@
+C = #a5a9a4  tôle claire
+S = #7f8583  acier
+d = #313638  contour
+h = #bfc4bd  reflet
+s = #626969  acier sombre
+---
+..............
+..hCCCCCCCCC..
+.sSSSSSSSSSCC.
+.dsssdsssdsss.
+.hCCCCCCCCCCC.
+.dsssdsssdsss.
+..dddddddddd..

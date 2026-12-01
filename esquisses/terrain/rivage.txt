@@ -1,0 +1,14 @@
+g = #687451  terre
+f = #58674e  terre en ombre
+w = #9c714c  bois
+E = #336167  reflet d’eau
+m = #284f51  eau de surface
+---
+gggggggg
+gggggggg
+ggggfffg
+ffffffff
+wwwwwwww
+EEEEEEEE
+mmmmmmmm
+mmmmmmmm

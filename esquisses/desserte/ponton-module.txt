@@ -1,0 +1,16 @@
+C = #a5ada0  maçonnerie
+S = #718787  acier
+d = #222e32  encre
+h = #ddd2aa  chaux
+s = #4c5f62  acier sombre
+---
+hhhhhhhhhhhhhhhh
+CCSCCCCCSCCCCSCC
+CCCCCCCCCCCCCCCC
+ssssssssssssssss
+CCCCCCsCCCCsCCCC
+hhhhhhhhhhhhhhhh
+ssssssssssssssss
+..ss..ss..ss.ss.
+..ss..ss..ss.ss.
+..ds..ds..ds.ds.

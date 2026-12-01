@@ -1,0 +1,9 @@
+s = #4c5f62  acier sombre
+d = #222e32  contour encre
+w = #9c714c  bois
+r = #9b5541  brique
+---
+.sds.
+dssss
+dwwrd
+.d.d.

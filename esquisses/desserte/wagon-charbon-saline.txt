@@ -1,0 +1,15 @@
+V = #63a087  livrée claire
+d = #222e32  encre
+h = #ddd2aa  chaux
+k = #303c3e  creux
+s = #4c5f62  acier sombre
+v = #39766a  livrée vert-de-gris
+---
+.........
+..kdkdk..
+.dkskssd.
+.dkskskd.
+ddvVVvvdd
+.dvvvvvd.
+.dhddhdd.
+..d..d...

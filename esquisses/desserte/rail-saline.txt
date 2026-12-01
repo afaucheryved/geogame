@@ -1,0 +1,11 @@
+S = #718787  acier
+b = #69493b  terre cuite sombre
+---
+........
+.b.b.b..
+SSSSSSSS
+.b.b.b..
+.b.b.b..
+SSSSSSSS
+.b.b.b..
+........

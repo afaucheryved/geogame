@@ -1,0 +1,12 @@
+W = #c5a170  bois clair
+b = #604a46  joint
+w = #a37e59  bois
+---
+............
+..WW...WW...
+..Www..Www..
+..wbw..wbw..
+.WwwWWWWww..
+.wbwbwwbww..
+.wbwbwwbww..
+..bbbbbbbb..
