@@ -521,7 +521,8 @@
         const gx=x-dx*19,gy=y-dy*19;
         this.rolling('canon',gx,gy,c.direction,28,12);
         if (['visée','tir'].includes(c.stage)) {
-          const aim=Math.atan2(c.enemy[1]*TILE+5-gy,c.enemy[0]*TILE+5-gx);
+          const targetAngle=Math.atan2(c.enemy[1]*TILE+5-gy,c.enemy[0]*TILE+5-gx);
+          const aim=targetAngle*Math.min(1,Math.max(0,(time-(c.aim_since??time))/1.4));
           const tipX=gx+Math.cos(aim)*16,tipY=gy+Math.sin(aim)*16;
           line(this.ctx,gx,gy,tipX,tipY,'#303a3d');
           line(this.ctx,gx,gy-1,tipX,tipY-1,'#aeb4ae');

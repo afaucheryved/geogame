@@ -315,6 +315,7 @@ pub struct Combat {
     pub direction: [i32; 2],
     pub enemy: [f32; 2],
     pub shot_at: f32,
+    pub aim_since: f32,
     pub next: f32,
     route: Vec<Pos>,
     cursor: usize,
@@ -326,8 +327,9 @@ impl Combat {
             stage: "attente",
             position: [69., 22.],
             direction: [1, 0],
-            enemy: [91., 24.],
+            enemy: [91., 20.],
             shot_at: -100.,
+            aim_since: -100.,
             next: 4.,
             route: vec![],
             cursor: 0,
@@ -1484,7 +1486,7 @@ impl World {
             return;
         }
         if self.combat.stage == "visée" {
-            self.combat.enemy[0] = (self.combat.enemy[0] - dt * 1.4).max(87.);
+            self.combat.enemy[0] = (self.combat.enemy[0] - dt * 2.9).max(87.);
             if self.time >= self.combat.next {
                 self.combat.stage = "tir";
                 self.combat.shot_at = self.time;
@@ -1515,9 +1517,12 @@ impl World {
         };
         if next >= self.combat.route.len() || !outward && self.combat.cursor == 0 {
             self.combat.stage = if outward { "visée" } else { "attente" };
+            if outward {
+                self.combat.aim_since = self.time;
+            }
             self.combat.next = self.time + if outward { 1.4 } else { 60. };
             if !outward {
-                self.combat.enemy = [91., 24.];
+                self.combat.enemy = [91., 20.];
             }
             return;
         }

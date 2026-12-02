@@ -115,8 +115,8 @@ fn snapshot(game: &Game) -> String {
     let c = &w.combat;
     let _ = write!(
         out,
-        "],\"combat\":{{\"stage\":\"{}\",\"position\":{:?},\"direction\":{:?},\"enemy\":{:?},\"shot_at\":{:0.2}}},\"effects\":[",
-        c.stage, c.position, c.direction, c.enemy, c.shot_at
+        "],\"combat\":{{\"stage\":\"{}\",\"position\":{:?},\"direction\":{:?},\"enemy\":{:?},\"shot_at\":{:0.2},\"aim_since\":{:0.2}}},\"effects\":[",
+        c.stage, c.position, c.direction, c.enemy, c.shot_at, c.aim_since
     );
     for (i, e) in w.effects.iter().enumerate() {
         if i > 0 {
