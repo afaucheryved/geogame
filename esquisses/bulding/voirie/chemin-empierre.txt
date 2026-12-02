@@ -20,19 +20,19 @@ a = #aa8862
 k = #595e58
 u = #787c70
 ---
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-eeeeeeeeeeeeeeee
-uuuuuuuuuuuuuuuu
-uaauuaauuaauuaau
-uuuuuuuuuuuuuuuu
-uuuaauuaauuaauua
-uuuuuuuuuuuuuuuu
-uaauuaauuaauuaau
-uuuuuuuuuuuuuuuu
-uuuaauuaauuaauua
-eeeeeeeeeeeeeeee
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+auueauuueuuueauu
+ueauuuauuuauuuue
+uuueuuuuauuuauuu
+uauuuaeuuueuuuae
+uuuauuuaeuuaueuu
+aeuuuueuuauuuaue
+uuaueuaueuuuueua
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq
+qqqqqqqqqqqqqqqq

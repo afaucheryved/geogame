@@ -30,3 +30,5 @@ GeoGame se déroule entre **1900 et 1945**, dans un monde industriel légèremen
 - **À garder.** L’époque industrielle, le pixel art très basse définition, la logistique physique, la diplomatie commerciale, les entreprises autonomes, la possibilité de reprendre une partie, la guerre surtout navale et les dirigeables.
 - **Hypothèses.** Trois pays fictifs, un estuaire comme premier terrain, des réserves par site, des ordres par lot et des accords par infrastructure. Les valeurs d’exemple et les gabarits servent à comparer des choix.
 - **Choix à mûrir.** Le détail des recettes et des unités, la place du temps réel, la liberté du privé, la fréquence des crises, l’échelle de l’annexion et la définition d’une réussite courte.
+
+- [Agriculture et défense côtière](12-agriculture-defense-cotiere.md) : extension de la Version 1, fret agricole et canon ferroviaire.

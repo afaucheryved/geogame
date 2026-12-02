@@ -49,3 +49,11 @@ La règle des arrêts hors aiguillage reprend les signaux de chemin d’[OpenTTD
 ## Vérifier
 
     cargo test --offline --manifest-path version-1/Cargo.toml
+
+## Extension agricole et défense côtière
+
+La partie nord-est de l’île accueille un champ de blé, un pâturage clôturé avec de petites vaches animées, une batteuse à vapeur et une gare agricole. Une voie relie cette gare au réseau. La batteuse doit être proche du champ. La gare agricole reçoit du charbon par train. Le champ et l’élevage consomment ce charbon à chaque cycle de production, puis le blé et la viande rejoignent l’ancienne gare par wagon. Les logements de cette gare absorbent régulièrement ces denrées. Le répartiteur réserve périodiquement des créneaux au fret agricole. Le panneau des ressources affiche ces deux produits.
+
+Un cuirassé ami patrouille au sud. La démonstration du canon ferroviaire démarre automatiquement dès qu’un trajet sûr est disponible. La locomotive part de sa voie de stockage, gagne la voie côtière, s’immobilise, vise une corvette ennemie, tire un obus et revient. Le cycle suivant commence 60 secondes après son retour. Le fret attend le passage du convoi militaire pour éviter les collisions.
+
+Les grilles modifiables des champs, de la machine, du canon et des navires sont dans `esquisses/agriculture/`.

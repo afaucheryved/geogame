@@ -34,6 +34,9 @@ fn kind(s: &str) -> Option<Kind> {
         "grue-ferroviaire" => "grue-rail",
         "grue-portuaire" => "grue-port",
         "bateau" => "cargo",
+        "champ-de-ble" => "champ",
+        "paturage" => "elevage",
+        "batteuse" => "machine",
         _ => s,
     })
 }
@@ -92,13 +95,13 @@ pub fn command(world: &mut World, input: &str) -> Result<String, String> {
     };
     args.remove(0);
     match (verb,args.as_slice()) {
-        ("aide"|"help",[]) => Ok("Je peux placer, déplacer, retirer et régler les objets. Exemples : place gare gare-nord 25 21 · déplace gare 28 25 · modifie acierie cadence 2 · modifie centrale actif non · stock acierie fer 8 · coupe-rail 44 24 · rail 44 24 · inspecte port. Les types sont mine, carrière, centrale, aciérie, gare, port, ponton, grue-rail, grue-port, train et cargo.".into()),
+        ("aide"|"help",[]) => Ok("Je peux placer, déplacer, retirer et régler les objets. Exemples : place gare gare-nord 25 21 · déplace gare 28 25 · modifie acierie cadence 2 · modifie centrale actif non · stock acierie fer 8 · coupe-rail 44 24 · rail 44 24 · inspecte port. Les types sont mine, carrière, centrale, aciérie, gare, port, ponton, grue-rail, grue-port, train, cargo, champ, elevage et machine.".into()),
         ("liste"|"elements",[]) => Ok(world.sites.iter().map(|s|format!("{} · {} ({}, {})",s.name,s.kind.code(),s.pos.0,s.pos.1)).collect::<Vec<_>>().join("\n")),
         ("inspecte"|"etat", [name]) => {
             let s=world.site(id(world,name)?).unwrap();
             let state=world.status(s);
             let stock=world.trains.iter().find(|t|t.id==s.id).map(|t|t.stock)
-                .or_else(||world.ships.iter().find(|v|v.id==s.id).map(|v|[0,0,v.stock,0])).unwrap_or(s.stock);
+                .or_else(||world.ships.iter().find(|v|v.id==s.id).map(|v|[0,0,v.stock,0,0,0])).unwrap_or(s.stock);
             let goods=stock.iter().zip(RESOURCE_LABELS).filter(|(q,_)|**q>0)
                 .map(|(q,n)|format!("{n} {q}")).collect::<Vec<_>>().join(", ");
             Ok(format!("{} ({}, {}) · {} · capacité {} · {}",s.name,s.pos.0,s.pos.1,state,s.capacity,

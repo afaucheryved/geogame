@@ -33,3 +33,5 @@ python3 -I esquisses/outils/grid.py render esquisses/ferroviaire/locomotive-a.tx
 ```
 
 Le moteur Grid requiert NumPy et Pillow. Une copie non modifiée de `grid.py` et sa licence MIT sont dans `outils/`. La planche HTML assemble et affiche les PNG déjà rendus. [Skill `junyudev/pixel-art`, révision `2ace363`](https://github.com/junyudev/pixel-art/tree/2ace363d12fb5109e0e4cae514d0aca61fba72ac/skills/pixel-art)
+
+- [Agriculture et défense côtière](agriculture/README.md) : champ, élevage, batteuse à vapeur, canon ferroviaire et navires.

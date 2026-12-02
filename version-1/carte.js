@@ -22,6 +22,12 @@
     fer: sketches + 'cargaison-minerai_1x.png',
     poutrelles: sketches + 'cargaison-poutres_1x.png',
     caisses: sketches + 'cargaison-caisses_1x.png',
+    champ: '/esquisses/agriculture/champ-ble_1x.png',
+    elevage: '/esquisses/agriculture/elevage-cloture_1x.png',
+    machine: '/esquisses/agriculture/batteuse-vapeur_1x.png',
+    canon: '/esquisses/agriculture/canon-ferroviaire_1x.png',
+    corvette: '/esquisses/agriculture/corvette-ennemie_1x.png',
+    cuirasse: '/esquisses/agriculture/cuirasse-patrouille_1x.png',
   };
   for (let frame = 1; frame <= 12; frame++) {
     pictures['vapeur-' + frame] = sketches + 'vapeur-' + String(frame).padStart(2, '0') + '_1x.png';
@@ -30,6 +36,7 @@
   const captions = {
     mine: 'PUITS DE CHARBON', carriere: 'CARRIÈRE DE FER', centrale: 'CENTRALE',
     acierie: 'ACIÉRIE', gare: 'GARE', port: 'TERMINAL',
+    champ: 'CHAMP DE BLÉ', elevage: 'ÉLEVAGE', machine: 'BATTEUSE À VAPEUR',
   };
 
   function noise(x, y, seed = 0) {
@@ -183,6 +190,9 @@
       this.changed=true;
       if (state.revision!==this.revision) {
         this.revision=state.revision;
+        this.canvas.width=state.width*TILE;
+        this.canvas.height=state.height*TILE;
+        this.ctx.imageSmoothingEnabled=false;
         this.layer.width=state.width*TILE;
         this.layer.height=state.height*TILE;
         const ctx=this.layer.getContext('2d');
@@ -386,6 +396,31 @@
           this.plume(x+33,y-70,time,6,false,steelFade*.76);
           if (s.stock[2]>0) this.sprite('poutrelles',x+29,y-13);
           break;
+        case 'champ':
+          this.body(s,'champ',x-35,y-26,70,43);
+          break;
+        case 'elevage':
+          this.body(s,'elevage',x-34,y-26,68,43);
+          if (s.enabled) for (const [i,p] of [[-18,-9],[7,-2],[-4,12]].entries()) {
+            const wag=Math.round(Math.sin(time*.7+i*2.7)*2);
+            rect(ctx,x+p[0]+wag,y+p[1],3,2,'#725444');
+            rect(ctx,x+p[0]+wag+3,y+p[1],1,1,'#c7b9a2');
+            rect(ctx,x+p[0]+wag,y+p[1]+2,1,1,'#3f3c35');
+            rect(ctx,x+p[0]+wag+2,y+p[1]+2,1,1,'#3f3c35');
+          }
+          break;
+        case 'machine': {
+          const station=this.state.sites.find(v=>v.name==='gare-agricole');
+          const field=this.state.sites.find(v=>v.kind==='champ'&&Math.abs(v.x-s.x)+Math.abs(v.y-s.y)<=4);
+          const active=s.enabled&&Boolean(field)&&station?.linked&&station.stock[0]>0;
+          this.body(s,'machine',x-25,y-18,51,30);
+          if (active) {
+            this.plume(x-20,y-16,time,2,false,.9);
+            const p=Math.floor(time*6)%5;
+            for(let i=0;i<5;i++) rect(ctx,x+5+i*3,y+10+(p+i)%3,2,1,'#dec582');
+          }
+          break;
+        }
         case 'gare':
           rect(ctx,x-24,y-6,48,3,'#b4a890');
           this.body(s,'gare',x-22,y-28,44,24);
@@ -457,15 +492,62 @@
         lead=[wx,wy];
       }
       this.rolling('train',x,y,train.heading);
-      this.steam(x+train.heading[0]*2-2,y-2,time,2,10);
+      this.steam(x+train.heading[0]*2-2,y-2,time,2,12);
       if (train.puff>0) {
+        const intensity=Math.min(1,train.puff/1.1);
         for (const side of [-1,1]) {
-          const spread=Math.round((.8-train.puff)*8);
-          this.steam(x+train.heading[0]*3-train.heading[1]*side*(3+spread),y+train.heading[1]*3+train.heading[0]*side*(3+spread),time,side,8);
+          const spread=Math.round((2.8-train.puff)*3);
+          const sx=x-train.heading[1]*side*(4+spread);
+          const sy=y+train.heading[0]*side*(4+spread);
+          this.plume(sx,sy,time,side*1.5,false,intensity*.86);
+          this.steam(sx,sy,time,side,15);
         }
       }
       const site=this.state.sites.find(s=>s.id===train.id);
       if (site) this.hit.push({site,x:x-7,y:y-7,width:14,height:14});
+    }
+
+    drawCombat(time) {
+      const c=this.state.combat;
+      const patrolX=(15+(Math.sin(time*.075)+1)*22)*TILE+5;
+      const patrolHeading=Math.cos(time*.075)>=0?[1,0]:[-1,0];
+      const patrolY=39*TILE+5;
+      this.wake(patrolX,patrolY,patrolHeading,time);
+      this.rolling('cuirasse',patrolX,patrolY,patrolHeading);
+      if (!c) return;
+      if (c.stage!=='attente') {
+        const x=c.position[0]*TILE+5,y=c.position[1]*TILE+5;
+        const [dx,dy]=c.direction;
+        const gx=x-dx*19,gy=y-dy*19;
+        this.rolling('canon',gx,gy,c.direction,28,12);
+        if (['visée','tir'].includes(c.stage)) {
+          const aim=Math.atan2(c.enemy[1]*TILE+5-gy,c.enemy[0]*TILE+5-gx);
+          const tipX=gx+Math.cos(aim)*16,tipY=gy+Math.sin(aim)*16;
+          line(this.ctx,gx,gy,tipX,tipY,'#303a3d');
+          line(this.ctx,gx,gy-1,tipX,tipY-1,'#aeb4ae');
+          rect(this.ctx,gx-2,gy-2,5,4,'#59696b');
+        }
+        this.rolling('train',x,y,c.direction);
+        this.plume(x-3,y-7,time,1,false,.65);
+      }
+      if (['visée','tir','naufrage'].includes(c.stage)) {
+        const ex=c.enemy[0]*TILE+5,ey=c.enemy[1]*TILE+5;
+        if (c.stage!=='naufrage') this.rolling('corvette',ex,ey,[0,1]);
+        if (c.stage==='tir') {
+          const age=time-c.shot_at,p=Math.min(1,age/1.25);
+          const sx=83*TILE+15,sy=24*TILE+5;
+          const bx=sx+(ex-sx)*p,by=sy+(ey-sy)*p-Math.sin(p*Math.PI)*18;
+          rect(this.ctx,bx-1,by-1,2,2,'#b3b7b1');
+          rect(this.ctx,bx+1,by-1,2,2,'#747f80');
+          rect(this.ctx,bx-4,by+1,2,1,'#e1c573');
+          rect(this.ctx,bx-6,by+2,1,1,'#efcf83');
+          if(age<.24) {this.plume(sx,sy,time,4,false,1);rect(this.ctx,sx,sy,7,3,'#e9d8a2')}
+        }
+        if (c.stage==='naufrage') {
+          for(let i=0;i<14;i++){const a=i*6.28/14;rect(this.ctx,ex+Math.cos(a)*(5+time%2*4),ey+Math.sin(a)*(3+time%2*3),2,1,i%3?'#aabcb5':'#e2cb8e')}
+          this.plume(ex,ey,time,3,true,.95);
+        }
+      }
     }
 
     transfer(effect) {
@@ -521,15 +603,17 @@
       this.ctx.drawImage(this.layer,0,0);
       this.hit=[];
       this.hooks=new Map();
-      const sites=[...state.sites].sort((a,b)=>a.y-b.y);
+      const sites=[...state.sites].sort((a,b)=>
+        (Number(!['champ','elevage'].includes(a.kind))-Number(!['champ','elevage'].includes(b.kind))) || a.y-b.y);
       for (const s of sites) this.drawSite(s,time);
       for (const ship of state.ships) this.drawShip(this.fadePosition(ship,this.before?.ships??[],factor),time);
       for (const train of state.trains) this.drawTrain(this.fadePosition(train,this.before?.trains??[],factor),time);
+      this.drawCombat(time);
       this.atmosphere(time,state.width*TILE,state.height*TILE);
       for (const e of state.effects) this.transfer(e);
       if (this.labels) for (const s of sites) {
         if (!captions[s.kind]) continue;
-        const offsets={mine:[-35,3],carriere:[2,12],centrale:[31,9],acierie:[22,-96],gare:[5,9],port:[0,-34]};
+        const offsets={mine:[-35,3],carriere:[2,12],centrale:[31,9],acierie:[22,-96],gare:[5,9],port:[0,-34],champ:[0,-32],elevage:[0,-32],machine:[0,-30]};
         const [dx,dy]=offsets[s.kind];
         this.badge(s,s.x*TILE+5+dx,s.y*TILE+5+dy);
       }

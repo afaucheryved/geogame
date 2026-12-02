@@ -1,7 +1,7 @@
 use std::collections::{HashSet, VecDeque};
 
-pub const WIDTH: i32 = 72;
-pub const HEIGHT: i32 = 40;
+pub const WIDTH: i32 = 92;
+pub const HEIGHT: i32 = 44;
 const CELLS: usize = (WIDTH * HEIGHT) as usize;
 pub const DT: f32 = 0.05;
 const MOVE: f32 = 0.18;
@@ -48,6 +48,9 @@ pub enum Kind {
     GruePort,
     Train,
     Cargo,
+    Champ,
+    Elevage,
+    Machine,
 }
 impl Kind {
     pub fn code(self) -> &'static str {
@@ -63,6 +66,9 @@ impl Kind {
             Self::GruePort => "grue-port",
             Self::Train => "train",
             Self::Cargo => "cargo",
+            Self::Champ => "champ",
+            Self::Elevage => "elevage",
+            Self::Machine => "machine",
         }
     }
     pub fn from(text: &str) -> Option<Self> {
@@ -78,6 +84,9 @@ impl Kind {
             Self::GruePort,
             Self::Train,
             Self::Cargo,
+            Self::Champ,
+            Self::Elevage,
+            Self::Machine,
         ]
         .into_iter()
         .find(|k| k.code() == text)
@@ -99,6 +108,8 @@ impl Kind {
             Self::Centrale => 3.8,
             Self::Acierie => 1.9,
             Self::Port => 1.1,
+            Self::Champ => 4.0,
+            Self::Elevage => 5.0,
             _ => 1.25,
         }
     }
@@ -108,8 +119,24 @@ pub const COAL: usize = 0;
 pub const IRON: usize = 1;
 pub const BEAMS: usize = 2;
 pub const POWER: usize = 3;
-pub const MATERIALS: [&str; 4] = ["charbon", "fer", "poutrelles", "electricite"];
-pub const RESOURCE_LABELS: [&str; 4] = ["Charbon", "Minerai de fer", "Poutrelles", "Électricité"];
+pub const WHEAT: usize = 4;
+pub const MEAT: usize = 5;
+pub const MATERIALS: [&str; 6] = [
+    "charbon",
+    "fer",
+    "poutrelles",
+    "electricite",
+    "ble",
+    "viande",
+];
+pub const RESOURCE_LABELS: [&str; 6] = [
+    "Charbon",
+    "Minerai de fer",
+    "Poutrelles",
+    "Électricité",
+    "Blé",
+    "Viande",
+];
 
 #[derive(Clone)]
 pub struct Site {
@@ -118,7 +145,7 @@ pub struct Site {
     pub kind: Kind,
     pub pos: Pos,
     pub enabled: bool,
-    pub stock: [u32; 4],
+    pub stock: [u32; 6],
     pub capacity: u32,
     pub period: f32,
     next: f32,
@@ -127,9 +154,9 @@ pub struct Site {
 
 #[derive(Default, Debug)]
 pub struct Ledger {
-    pub made: [u64; 4],
-    pub used: [u64; 4],
-    pub exported: [u64; 4],
+    pub made: [u64; 6],
+    pub used: [u64; 6],
+    pub exported: [u64; 6],
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -147,7 +174,7 @@ pub struct Train {
     pub previous: Pos,
     pub progress: f32,
     pub direction: [i32; 2],
-    pub stock: [u32; 4],
+    pub stock: [u32; 6],
     route: VecDeque<Pos>,
     history: VecDeque<Pos>,
     job: Option<Job>,
@@ -164,7 +191,7 @@ impl Train {
             previous: pos,
             progress: 0.,
             direction,
-            stock: [0; 4],
+            stock: [0; 6],
             route: VecDeque::new(),
             history: VecDeque::new(),
             job: None,
@@ -281,6 +308,37 @@ pub struct Transfer {
     pub duration: f32,
 }
 
+#[derive(Clone)]
+pub struct Combat {
+    pub stage: &'static str,
+    pub position: [f32; 2],
+    pub direction: [i32; 2],
+    pub enemy: [f32; 2],
+    pub shot_at: f32,
+    pub next: f32,
+    route: Vec<Pos>,
+    cursor: usize,
+    progress: f32,
+}
+impl Combat {
+    fn new() -> Self {
+        Self {
+            stage: "attente",
+            position: [69., 22.],
+            direction: [1, 0],
+            enemy: [91., 24.],
+            shot_at: -100.,
+            next: 4.,
+            route: vec![],
+            cursor: 0,
+            progress: 0.,
+        }
+    }
+    pub fn active(&self) -> bool {
+        self.stage != "attente"
+    }
+}
+
 pub struct World {
     pub terrain: Vec<u8>,
     pub rail: Vec<bool>,
@@ -290,10 +348,12 @@ pub struct World {
     pub ships: Vec<Ship>,
     pub ledger: Ledger,
     pub effects: Vec<Transfer>,
+    pub combat: Combat,
     pub time: f32,
     pub revision: u32,
     next_id: u32,
     dispatched: Option<u32>,
+    urban_next: f32,
 }
 
 fn island() -> Vec<u8> {
@@ -305,9 +365,14 @@ fn island() -> Vec<u8> {
             let shape =
                 ((x as f32 - 31.) / 27.4).powi(2) + ((y as f32 - 19.5) / 15.4).powi(2) + coast;
             let harbor = x >= 49 && y >= 27;
+            let farmland = (60..=86).contains(&x) && (5..=25).contains(&y);
+            let bridge = (50..=64).contains(&x) && (17..=26).contains(&y);
             let cape = (52..=57).contains(&x) && (22..=26).contains(&y);
-            if (!cape && shape > 1. + coast_bend) || harbor {
+            if ((!cape && shape > 1. + coast_bend) && !farmland && !bridge) || harbor {
                 return b'~';
+            }
+            if farmland {
+                return if x >= 85 || y <= 6 { b's' } else { b'g' };
             }
             let hill = ((x - 17) as f32 / 13.).powi(2) + ((y - 12) as f32 / 8.).powi(2);
             let grove = ((x - 46) as f32 / 13.).powi(2) + ((y - 13) as f32 / 9.).powi(2);
@@ -370,10 +435,12 @@ impl World {
             ships: vec![],
             ledger: Ledger::default(),
             effects: vec![],
+            combat: Combat::new(),
             time: 0.,
             revision: 0,
             next_id: 1,
             dispatched: None,
+            urban_next: 0.,
         };
         for (start, end) in [
             (Pos(11, 25), Pos(55, 25)),
@@ -383,6 +450,12 @@ impl World {
             (Pos(25, 20), Pos(25, 25)),
             (Pos(37, 20), Pos(37, 25)),
             (Pos(48, 30), Pos(48, 25)),
+            (Pos(50, 18), Pos(50, 25)),
+            (Pos(50, 18), Pos(80, 18)),
+            (Pos(72, 18), Pos(72, 22)),
+            (Pos(66, 22), Pos(72, 22)),
+            (Pos(80, 18), Pos(80, 24)),
+            (Pos(80, 24), Pos(83, 24)),
         ] {
             w.edit_rail(start, end, true)
                 .expect("rail initial sur l’île");
@@ -399,6 +472,10 @@ impl World {
             (Kind::GruePort, "grue-port", Pos(54, 27)),
             (Kind::Cargo, "cargo", Pos(55, 29)),
             (Kind::Train, "train", Pos(17, 20)),
+            (Kind::Gare, "gare-agricole", Pos(76, 18)),
+            (Kind::Champ, "champ-de-ble", Pos(68, 11)),
+            (Kind::Elevage, "elevage", Pos(82, 11)),
+            (Kind::Machine, "batteuse-a-vapeur", Pos(68, 7)),
         ] {
             w.add(kind, name, p).expect("emplacement initial valide");
         }
@@ -476,7 +553,7 @@ impl World {
         if self
             .sites
             .iter()
-            .any(|s| s.id != id && s.kind == kind && s.pos == pos)
+            .any(|s| s.id != id && s.pos == pos && s.kind != Kind::Train && kind != Kind::Train)
         {
             return Err("Un élément de ce type occupe déjà cette case.".into());
         }
@@ -540,6 +617,7 @@ impl World {
         let capacity = match kind {
             Kind::Train => 8,
             Kind::Cargo => 10,
+            Kind::Gare => 60,
             Kind::Centrale => 24,
             _ => 40,
         };
@@ -549,7 +627,7 @@ impl World {
             kind,
             pos,
             enabled: true,
-            stock: [0; 4],
+            stock: [0; 6],
             capacity,
             period: kind.period(),
             next: self.time,
@@ -651,7 +729,7 @@ impl World {
         self.time = 0.;
         self.ledger = Ledger::default();
         for site in &mut self.sites {
-            site.stock = [0; 4];
+            site.stock = [0; 6];
             site.next = 0.;
             site.worked = -100.;
         }
@@ -668,7 +746,9 @@ impl World {
             .map(|s| Ship::new(s.id, s.pos))
             .collect();
         self.effects.clear();
+        self.combat = Combat::new();
         self.dispatched = None;
+        self.urban_next = 0.;
         self.reconnect();
     }
     pub fn set_stock(&mut self, id: u32, resource: usize, amount: u32) -> Result<(), String> {
@@ -745,6 +825,18 @@ impl World {
         let ponton = self.near(s.pos, Kind::Ponton, 5)?;
         self.near(ponton, Kind::GruePort, 4)
     }
+    fn farm_station(&self, pos: Pos) -> Option<u32> {
+        self.sites
+            .iter()
+            .find(|s| {
+                s.kind == Kind::Gare
+                    && s.name == "gare-agricole"
+                    && self.usable(s)
+                    && s.stock[COAL] > 0
+                    && s.pos.distance(pos) <= 20
+            })
+            .map(|s| s.id)
+    }
     fn power_source(&self, plant: &Site) -> Option<u32> {
         self.sites
             .iter()
@@ -764,6 +856,12 @@ impl World {
             return "Hors réseau ferroviaire";
         }
         match s.kind {
+            Kind::Machine if self.near(s.pos, Kind::Champ, 4).is_none() => "Champ trop éloigné",
+            Kind::Machine if self.farm_station(s.pos).is_none() => "Gare agricole sans charbon",
+            Kind::Champ if self.near(s.pos, Kind::Machine, 4).is_none() => "Batteuse trop éloignée",
+            Kind::Champ | Kind::Elevage if self.farm_station(s.pos).is_none() => {
+                "Gare agricole sans charbon"
+            }
             Kind::Mine if s.stock[COAL] >= s.capacity => "Stock plein",
             Kind::Carriere if s.stock[IRON] >= s.capacity => "Stock plein",
             Kind::Centrale if s.stock[POWER] + 4 > s.capacity => "Réserve électrique pleine",
@@ -795,8 +893,8 @@ impl World {
             if self.time < s.next || !self.usable(s) {
                 continue;
             }
-            let mut used = [0; 4];
-            let mut produced = [0; 4];
+            let mut used = [0; 6];
+            let mut produced = [0; 6];
             let mut grid = None;
             match s.kind {
                 Kind::Mine | Kind::Carriere => {
@@ -806,6 +904,15 @@ impl World {
                 Kind::Centrale if s.stock[COAL] > 0 && s.stock[POWER] + 4 <= s.capacity => {
                     used[COAL] = 1;
                     produced[POWER] = 4;
+                }
+                Kind::Champ
+                    if self.near(s.pos, Kind::Machine, 4).is_some()
+                        && self.farm_station(s.pos).is_some() =>
+                {
+                    produced[WHEAT] = s.capacity.saturating_sub(s.stock[WHEAT]).min(2);
+                }
+                Kind::Elevage if self.farm_station(s.pos).is_some() => {
+                    produced[MEAT] = s.capacity.saturating_sub(s.stock[MEAT]).min(1);
                 }
                 Kind::Acierie
                     if s.stock[COAL] > 0
@@ -822,14 +929,20 @@ impl World {
                 }
                 _ => (),
             }
-            if produced == [0; 4] {
+            if produced == [0; 6] {
                 continue;
+            }
+            if matches!(s.kind, Kind::Champ | Kind::Elevage) {
+                if let Some(id) = self.farm_station(s.pos) {
+                    self.site_mut(id).unwrap().stock[COAL] -= 1;
+                    self.ledger.used[COAL] += 1;
+                }
             }
             if let Some(id) = grid {
                 self.site_mut(id).unwrap().stock[POWER] -= 2;
             }
             let s = &mut self.sites[index];
-            for i in 0..4 {
+            for i in 0..6 {
                 s.stock[i] += produced[i];
                 if i != POWER {
                     s.stock[i] -= used[i];
@@ -852,9 +965,13 @@ impl World {
         self.usable(s)
             && s.stock[r] < s.capacity
             && match r {
-                COAL => matches!(s.kind, Kind::Centrale | Kind::Acierie),
+                COAL => {
+                    matches!(s.kind, Kind::Centrale | Kind::Acierie)
+                        || s.kind == Kind::Gare && s.name == "gare-agricole"
+                }
                 IRON => s.kind == Kind::Acierie,
                 BEAMS => s.kind == Kind::Port && self.port_rail(s).is_some(),
+                WHEAT | MEAT => s.kind == Kind::Gare && s.name == "gare",
                 _ => false,
             }
     }
@@ -878,21 +995,31 @@ impl World {
                     })
                 });
         }
-        let requests = [
+        let mut requests = [
             (Kind::Port, Kind::Acierie, BEAMS, 4, u32::MAX),
             (Kind::Centrale, Kind::Mine, COAL, 1, 3),
             (Kind::Acierie, Kind::Mine, COAL, 1, 3),
             (Kind::Acierie, Kind::Carriere, IRON, 2, 5),
+            (Kind::Gare, Kind::Mine, COAL, 1, 4),
+            (Kind::Gare, Kind::Gare, WHEAT, 1, u32::MAX),
+            (Kind::Gare, Kind::Gare, MEAT, 1, u32::MAX),
         ];
+        if (self.time as u32 / 45) % 3 == 2 {
+            requests.rotate_right(2);
+        }
         for (target, origin, r, batch, threshold) in requests {
             for dest in self.sites.iter().filter(|s| {
-                s.kind == target && s.stock[r] < threshold && self.unload_destination(s, r)
+                s.kind == target
+                    && (target != Kind::Gare || r != COAL || s.name == "gare-agricole")
+                    && s.stock[r] < threshold
+                    && self.unload_destination(s, r)
             }) {
-                for src in self
-                    .sites
-                    .iter()
-                    .filter(|s| s.kind == origin && self.usable(s) && s.stock[r] >= batch)
-                {
+                for src in self.sites.iter().filter(|s| {
+                    s.kind == origin
+                        && (origin != Kind::Gare || s.name == "gare-agricole")
+                        && self.usable(s)
+                        && s.stock[r] >= batch
+                }) {
                     if self.rail_path(src.pos, dest.pos, blocked).is_some()
                         && let Some(route) = self.rail_path(t.pos, src.pos, blocked)
                     {
@@ -1019,7 +1146,7 @@ impl World {
             if new == [-t.direction[0], -t.direction[1]] {
                 t.history.clear();
             }
-            t.puff = 0.8;
+            t.puff = 2.8;
         }
         t.route = VecDeque::from(route);
         t.remaining = 0.9;
@@ -1043,6 +1170,10 @@ impl World {
         let capacity = config.capacity;
         if !config.enabled || !self.on_network(t.pos) {
             self.abort_train(t, "hors service");
+            return;
+        }
+        if self.combat.active() {
+            t.phase = "attend le canon côtier";
             return;
         }
         if self.dispatched.is_some_and(|id| id != t.id) {
@@ -1286,9 +1417,133 @@ impl World {
             });
         }
     }
+    fn farm_transfer(&mut self) {
+        let Some(gare) = self.sites.iter().position(|s| s.name == "gare-agricole") else {
+            return;
+        };
+        if self.sites[gare].stock[COAL] == 0 {
+            return;
+        }
+        for kind in [Kind::Champ, Kind::Elevage] {
+            let r = if kind == Kind::Champ { WHEAT } else { MEAT };
+            let Some(source) = self.sites.iter().position(|s| s.kind == kind) else {
+                continue;
+            };
+            let amount = self.sites[source].stock[r].min(
+                self.sites[gare]
+                    .capacity
+                    .saturating_sub(self.sites[gare].stock[r]),
+            );
+            self.sites[source].stock[r] -= amount;
+            self.sites[gare].stock[r] += amount;
+        }
+    }
+    fn consume_urban(&mut self) {
+        if self.time < self.urban_next {
+            return;
+        }
+        self.urban_next = self.time + 4.;
+        if let Some(gare) = self.sites.iter_mut().find(|s| s.name == "gare") {
+            for (resource, amount) in [(WHEAT, 2), (MEAT, 1)] {
+                let spent = gare.stock[resource].min(amount);
+                gare.stock[resource] -= spent;
+                self.ledger.used[resource] += u64::from(spent);
+            }
+        }
+    }
+    fn combat_route() -> Vec<Pos> {
+        let mut v = (69..=72).map(|x| Pos(x, 22)).collect::<Vec<_>>();
+        for y in (18..22).rev() {
+            v.push(Pos(72, y));
+        }
+        for x in 73..=80 {
+            v.push(Pos(x, 18));
+        }
+        for y in 19..=24 {
+            v.push(Pos(80, y));
+        }
+        for x in 81..=83 {
+            v.push(Pos(x, 24));
+        }
+        v
+    }
+    fn step_combat(&mut self, dt: f32) {
+        if self.combat.stage == "attente" {
+            if self.time < self.combat.next || self.dispatched.is_some() {
+                return;
+            }
+            let footprint = Self::combat_route();
+            let occupied: HashSet<_> = self.trains.iter().flat_map(|t| t.occupied()).collect();
+            if footprint.iter().any(|p| occupied.contains(p)) {
+                return;
+            }
+            self.combat.route = footprint;
+            self.combat.cursor = 0;
+            self.combat.progress = 0.;
+            self.combat.stage = "vers le littoral";
+            return;
+        }
+        if self.combat.stage == "visée" {
+            self.combat.enemy[0] = (self.combat.enemy[0] - dt * 1.4).max(87.);
+            if self.time >= self.combat.next {
+                self.combat.stage = "tir";
+                self.combat.shot_at = self.time;
+                self.combat.next = self.time + 1.5;
+            }
+            return;
+        }
+        if self.combat.stage == "tir" {
+            if self.time >= self.combat.next {
+                self.combat.stage = "naufrage";
+                self.combat.next = self.time + 2.4;
+            }
+            return;
+        }
+        if self.combat.stage == "naufrage" {
+            if self.time >= self.combat.next {
+                self.combat.stage = "retour";
+                self.combat.cursor = self.combat.route.len() - 1;
+                self.combat.progress = 0.;
+            }
+            return;
+        }
+        let outward = self.combat.stage == "vers le littoral";
+        let next = if outward {
+            self.combat.cursor + 1
+        } else {
+            self.combat.cursor.saturating_sub(1)
+        };
+        if next >= self.combat.route.len() || !outward && self.combat.cursor == 0 {
+            self.combat.stage = if outward { "visée" } else { "attente" };
+            self.combat.next = self.time + if outward { 1.4 } else { 60. };
+            if !outward {
+                self.combat.enemy = [91., 24.];
+            }
+            return;
+        }
+        let from = self.combat.route[self.combat.cursor];
+        let to = self.combat.route[next];
+        self.combat.direction = [to.0 - from.0, to.1 - from.1];
+        self.combat.progress += dt / 0.25;
+        if self.combat.progress >= 1. {
+            self.combat.cursor = next;
+            self.combat.progress -= 1.;
+        }
+        let from = self.combat.route[self.combat.cursor];
+        let next = if outward {
+            self.combat.cursor + 1
+        } else {
+            self.combat.cursor.saturating_sub(1)
+        };
+        let to = self.combat.route.get(next).copied().unwrap_or(from);
+        self.combat.position = from.lerp(to, self.combat.progress);
+    }
     pub fn step(&mut self, dt: f32) {
         self.time += dt;
         self.produce(dt);
+        self.farm_transfer();
+        self.consume_urban();
+        self.step_combat(dt);
         for i in 0..self.trains.len() {
             let mut t = self.trains.remove(i);
             self.step_train(&mut t, dt);
@@ -1301,8 +1556,8 @@ impl World {
         }
         self.effects.retain(|e| self.time - e.since < e.duration);
     }
-    pub fn stocks(&self) -> [u32; 4] {
-        let mut stock = [0; 4];
+    pub fn stocks(&self) -> [u32; 6] {
+        let mut stock = [0; 6];
         for s in &self.sites {
             for (stored, n) in stock.iter_mut().zip(s.stock) {
                 *stored += n;
@@ -1327,7 +1582,7 @@ mod tests {
     fn production_exports_and_replaces_cargo() {
         let mut game = World::preset();
         let mut inbound = false;
-        for _ in 0..3200 {
+        for _ in 0..6400 {
             game.step(DT);
             inbound |= game.ships[0].trip == Trip::Entree && game.ships[0].stock == 0;
             if inbound {
@@ -1345,6 +1600,43 @@ mod tests {
                 u64::from(n) + game.ledger.used[i] + game.ledger.exported[i]
             );
         }
+    }
+    #[test]
+    fn agriculture_needs_machine_and_delivers_food_by_rail() {
+        let mut game = World::preset();
+        let machine = game.find("batteuse-a-vapeur").unwrap().id;
+        game.remove(machine);
+        for _ in 0..4000 {
+            game.step(DT);
+        }
+        assert_eq!(game.ledger.made[WHEAT], 0);
+        assert!(game.ledger.made[MEAT] > 0);
+        let machine_pos = Pos(68, 7);
+        game.add(Kind::Machine, "batteuse-restauree", machine_pos)
+            .unwrap();
+        let mut saw_shot = false;
+        let mut saw_home = false;
+        for _ in 0..20000 {
+            game.step(DT);
+            saw_shot |= game.combat.stage == "tir";
+            saw_home |= saw_shot && game.combat.stage == "attente";
+            if game.ledger.used[WHEAT] > 0 && game.ledger.used[MEAT] > 0 && saw_home {
+                break;
+            }
+        }
+        assert!(game.ledger.made[WHEAT] > 0);
+        assert!(
+            game.ledger.used[WHEAT] > 0,
+            "Le blé doit rejoindre la ville par train"
+        );
+        assert!(
+            game.ledger.used[MEAT] > 0,
+            "La viande doit rejoindre la ville par train"
+        );
+        assert!(
+            saw_shot && saw_home,
+            "Le canon doit tirer puis rentrer au dépôt"
+        );
     }
     #[test]
     fn disconnected_plant_spends_no_resources_and_restores() {

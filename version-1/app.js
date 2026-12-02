@@ -11,12 +11,13 @@
   const send=byId('send');
   const speeds=[...document.querySelectorAll('[data-speed]')];
   const format=new Intl.NumberFormat('fr-FR');
-  const resourceNames=['Charbon','Minerai de fer','Poutrelles','Électricité'];
-  const resourceColors=['#848e8a','#c98e75','#bbb9a5','#e7c877'];
+  const resourceNames=['Charbon','Minerai de fer','Poutrelles','Électricité','Blé','Viande'];
+  const resourceColors=['#848e8a','#c98e75','#bbb9a5','#e7c877','#d5b875','#a06d57'];
   const types={
     mine:'Puits de charbon',carriere:'Carrière de fer',centrale:'Centrale',acierie:'Aciérie',
     gare:'Gare',port:'Terminal',ponton:'Ponton','grue-rail':'Grue ferroviaire',
     'grue-port':'Grue portuaire',train:'Train',cargo:'Cargo',
+    champ:'Champ de blé',elevage:'Élevage',machine:'Batteuse à vapeur',
   };
   const displayName=s=>s.name===s.kind ? types[s.kind] : s.name;
   let state;
@@ -81,7 +82,7 @@
     const selectedStock=site?.kind==='train' ? state.trains.find(t=>t.id===site.id)?.stock : site?.stock;
     const resources=selectedStock?.flatMap((q,i)=>q ? [resourceNames[i]+' '+format.format(q)] : [])??[];
     const path=state.rail[y*state.width+x]==='1' ? 'voie ferrée' :
-      ({'~':'eau',g:'plaine',f:'forêt',s:'plage',r:'roche'}[state.terrain[y*state.width+x]]??'');
+      ({'~':'eau',g:'plaine',f:'forêt',s:'plage',r:'roche',b:'champ',v:'pâturage'}[state.terrain[y*state.width+x]]??'');
     const title=site ? displayName(site)+' · '+coordinate : 'Case '+coordinate;
     const details=site ? site.status+(resources.length?' · '+resources.join(' · '):'') : path;
     if (panel.dataset.summary===title+'|'+details) return;
@@ -125,7 +126,9 @@
 
   function refresh(data) {
     state=data;
+    const resized=canvas.width!==data.width*10||canvas.height!==data.height*10;
     map.update(data);
+    if(resized) fit();
     byId('connection').textContent='';
     byId('run-state').textContent=data.playing?'En marche':'En pause';
     byId('run-lamp').className='lamp '+(data.playing?'on':'warn');
@@ -141,6 +144,7 @@
     const capacityFor=[
       ['mine','centrale','acierie','train'], ['carriere','acierie','train'],
       ['acierie','port','cargo','train'], ['centrale'],
+      ['champ','gare','train'],['elevage','gare','train'],
     ];
     const scaleMade=Math.max(1,...data.ledger.made);
     for (const [i,row] of cells.entries()) for (const [key,field] of Object.entries(row)) {

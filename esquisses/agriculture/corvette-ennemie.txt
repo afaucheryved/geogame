@@ -1,0 +1,39 @@
+a = #a98543
+b = #d2ad60
+c = #ead48b
+d = #685c3e
+e = #59614f
+f = #879476
+g = #735647
+h = #a37854
+i = #c8c0a3
+j = #393f3d
+k = #667579
+l = #a0aba9
+m = #b1b8ae
+n = #a94b38
+o = #763a32
+p = #d8ba78
+q = #4c4a41
+r = #895d4c
+s = #c4b391
+t = #dbe3db
+u = #333d42
+v = #67838b
+w = #2b4a55
+x = #596c70
+y = #a0a4a0
+---
+.................................
+.................................
+......uuuuuuuuuuuuuuuuuuuuu......
+.....uuuuuuuuuuuuuuuuuuuuu.uu....
+...uu.uuuukkkkkkkkkkkkkkuu...u...
+.uu...ummmkkkkklllllkkkkuummmmuu.
+u.....ummmkkkkklllllkkkkuummmm..u
+.uu...uuuukkkkklllllkkkkuu....uu.
+...uu.uuuukkkkkkkkkkkkkkuu...u...
+.....uuuuuuuuuuuuuuuuuuuuu.uu....
+......uuuuuuuuuuuuuuuuuuuuu......
+.................................
+.................................

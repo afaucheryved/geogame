@@ -112,7 +112,12 @@ fn snapshot(game: &Game) -> String {
         quoted(&mut out, s.phase());
         out.push('}');
     }
-    out.push_str("],\"effects\":[");
+    let c = &w.combat;
+    let _ = write!(
+        out,
+        "],\"combat\":{{\"stage\":\"{}\",\"position\":{:?},\"direction\":{:?},\"enemy\":{:?},\"shot_at\":{:0.2}}},\"effects\":[",
+        c.stage, c.position, c.direction, c.enemy, c.shot_at
+    );
     for (i, e) in w.effects.iter().enumerate() {
         if i > 0 {
             out.push(',');
